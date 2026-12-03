@@ -150,7 +150,7 @@ export function hint(world, p, character) {
     // carrying: the hands know the weight (this worker's screen only)
     if (world.held >= 0) return !dropSpot(world, p) ? t("여기에는 놓을 수 없음") : heavy(world, world.held) ? t("E: 상자 내려놓기 · 묵직함") : t("E: 상자 내려놓기 · 가벼움");
     const i = boxBeside(world, p);
-    if (i >= 0) return sealedAt(world, i) ? t("압력판 봉인 중: 근무가 끝나면 풀림") : t("E: 상자 들기");
+    if (i >= 0) return sealedAt(world, i) ? t("빈 상자 때문에 봉인됨: 근무가 끝나면 풀림") : t("E: 상자 들기");
   }
   return "";
 }
@@ -182,7 +182,7 @@ export function acted(what, result, world) {
     const i = Number(String(what).split(":")[1]);
     return heavy(world, i) ? t("상자를 들었습니다. 묵직합니다.") : t("상자를 들었습니다. 가볍습니다.");
   }
-  if (result === "sealed") return t("압력판이 봉인되어 있어 상자를 들 수 없습니다. 이번 근무가 끝나면 풀립니다.");
+  if (result === "sealed") return t("빈 상자 때문에 압력판이 봉인되어 상자를 들 수 없습니다. 이번 근무가 끝나면 풀립니다.");
   if (result === "buried") return t("위에 다른 상자가 있습니다. 위의 것부터 옮기십시오.");
   if (result === "blocked") return t("그 자리에는 놓을 수 없습니다.");
   if (result === "empty") return t("크레인은 이미 상자를 내렸습니다.");
@@ -194,8 +194,8 @@ export function acted(what, result, world) {
 export function narrate(prev, next) {
   if (prev.lab !== 2) return null;
   if (next.lever && !prev.lever) return t("실험실 2 종료. 상자는 그 자리에 두십시오. 다음 실험에도 쓸지 모릅니다.");
-  if (next.jam && !prev.jam) return t("압력판이 규격 미달 하중을 감지했습니다. 이번 근무가 끝날 때까지 압력판을 봉인합니다.");
-  if (!next.jam && prev.jam) return next.gate ? t("압력판 봉인이 풀렸습니다. 하중이 충분해 게이트 G가 다시 열렸습니다.") : t("압력판 봉인이 풀렸습니다. 올려 둔 상자는 그대로 있습니다.");
+  if (next.jam && !prev.jam) return t("빈 상자입니다. 이번 근무가 끝날 때까지 압력판을 봉인합니다. 묵직한 상자만 무게로 칩니다.");
+  if (!next.jam && prev.jam) return next.gate ? t("압력판 봉인이 풀렸습니다. 하중이 충분해 게이트 G가 다시 열렸습니다.") : t("압력판 봉인이 풀렸습니다. 빈 상자는 무게로 치지 않습니다. 묵직한 상자를 올리십시오.");
   if (next.gate && !prev.gate) return t("하중 {load}/{need}. 게이트 G가 열렸습니다. 상자를 치우지 않는 한 계속 열려 있습니다.", { load: next.load, need: next.needed });
   if (!next.gate && prev.gate) return t("게이트 G가 닫혔습니다. 압력판의 하중이 줄었습니다.");
   if ((next.load ?? 0) > (prev.load ?? 0)) return t("하중 {load}/{need}. 인력이 충원되어 하중 기준이 올랐습니다.", { load: next.load, need: next.needed });
