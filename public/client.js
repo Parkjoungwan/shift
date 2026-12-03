@@ -9,6 +9,7 @@ import { LAYOUT as SHEET, consoleShot, drawConsole } from "./console.js";
 import { ALL_WORDS, CONNECTORS, PINS, SIGNS, STAMPS, STAMPS_PER_SHIFT, TEMPLATES, WORDS, cleanPin, phraseText, signFor } from "./directives.js";
 import { t, tr, lang, FONT_FALLBACK, SITE_ZONE, siteClock } from "./i18n.js";
 import { setupIntro } from "./intro.js";
+import { goalOf, renderNotice, totalShifts } from "./notice.js";
 import { faceCanvas } from "./badge.js";
 import * as Sound from "./sound.js";
 
@@ -190,7 +191,7 @@ function handle(msg) {
       setRole(msg.you.role);
       if (S.role === "offered" && was !== "offered") { Sound.play("alert"); turnAlert(); } // a record open while my turn comes
       if (S.role === "worker" && AR.live) closeArchive();
-      if (newShift) { say(t("근무자 {id}번. {equip} 지급. {sec}초는 충분합니다. 통계적으로는요.", { id: msg.shift.logId, equip: CHAR[msg.shift.character].name, sec: Math.round((msg.shift.capAt - msg.shift.startedAt) / 1000) })); }
+      if (newShift) greet(msg.shift);
       if (S.role === "worker" && was !== "worker") { S.myLogId = msg.shift.logId; startWorking(); }
       break;
     }
@@ -474,6 +475,7 @@ function setRole(role) {
   $("leave").hidden = role !== "queued" && role !== "offered";
   $("end").hidden = role !== "worker";
   $("offer").hidden = role !== "offered";
+  if (role === "offered" || role === "worker") $("notice").hidden = true;
   if (role === "offered") $("rejectRow").hidden = !S.log.some((e) => e.day === S.day && !e.rejected);
   if (role === "worker" && was !== "worker") { closeEditor(); $("reject").checked = false; S.notesLeft = S.limits.notesPerShift; }
   renderControl();
@@ -482,7 +484,38 @@ function setRole(role) {
 /** True while this player is working the controller shift (at the console, no body). */
 const controlling = () => S.role === "worker" && S.shift?.character === "control";
 
+/** True once this browser has worked a shift (the second key is from before the notice existed). */
+const workedBefore = () => !!(S.worked || store.get("shift.worked") || store.get("shift.toldNotes"));
+
+/** What the newcomer needs: the shared count, the room's goal, the notice if it is open. */
+function renderGuide() {
+  const n = totalShifts(S);
+  const shared = $("shared");
+  shared.hidden = !S.online || S.role === "worker" || !n;
+  shared.textContent = t("공용 건물 · 근무 {n}번 · {v}명 접속", { n, v: S.viewers });
+  if (renderGuide.n && n > renderGuide.n) { // someone else's shift just counted
+    shared.classList.add("up");
+    setTimeout(() => shared.classList.remove("up"), 1500);
+  }
+  renderGuide.n = n;
+  const goal = t("이 방의 목표") + ": " + goalOf(S.labId);
+  $("goal").hidden = S.role !== "worker";
+  $("goal").textContent = goal;
+  $("offerGoal").textContent = goal;
+  if (!$("notice").hidden) {
+    $("noticeGo").textContent = S.nick ? t("확인") : t("확인 · 근무자 등록");
+    $("noticeSkip").hidden = !!S.nick;
+    renderNotice({ S, now: serverNow(), rooms: runRooms(), equip: (k) => CHAR[k]?.name ?? k, reason: (r) => REASON[r] ?? r ?? "", nick: showNick, face: faceCanvas });
+  }
+}
+function openNotice() { $("notice").hidden = false; renderGuide(); }
+function closeNotice() { $("notice").hidden = true; store.set("shift.notice", "1"); }
+$("noticeGo").onclick = () => { closeNotice(); if (!S.nick) openIntro(); };
+$("noticeSkip").onclick = closeNotice;
+$("shared").onclick = openNotice;
+
 function renderPanels() {
+  renderGuide();
   $("join").hidden = S.role !== "viewer" || !!S.closed;
   renderArchiveList();
   renderRunMap();
@@ -671,8 +704,20 @@ function say(text) {
   S.aiUntil = Date.now() + 8000;
 }
 
+/** The overseer announces a shift; the worker also hears whose work they are taking over. */
+function greet(shift) {
+  const equip = CHAR[shift.character].name, sec = Math.round((shift.capAt - shift.startedAt) / 1000);
+  const before = S.offline ? null : S.log.find((e) => !e.rejected && e.id < shift.logId);
+  say(S.role === "worker" && before
+    ? t("당신은 {id}번째 근무자입니다. 앞 근무자는 {nick}입니다. {equip} 지급. {sec}초는 충분합니다. 통계적으로는요.", { id: shift.logId, nick: showNick(before.nick), equip, sec })
+    : t("근무자 {id}번. {equip} 지급. {sec}초는 충분합니다. 통계적으로는요.", { id: shift.logId, equip, sec }));
+}
+
 function startWorking() {
   Sound.play("clockin");
+  S.firstShift = !workedBefore();
+  store.set("shift.worked", "1");
+  S.worked = true;
   L.ring = []; // a fresh echo recording for this shift
   S.tape = []; S.tapeT = -1; // and a fresh CCTV tape
   S.play = null; // the worker watches the room itself, not the last tape
@@ -830,6 +875,7 @@ function tick(dt) {
     $("timer").textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
     $("timer").classList.toggle("low", left < 10000);
     const sec = Math.ceil(left / 1000);
+    $("write").classList.toggle("beckon", !!S.firstShift && S.role === "worker" && sec <= 20 && S.notesLeft > 0); // the first shift: remember the note
     if (S.role === "worker" && left < 10000 && left > 0 && sec !== S.lastTick) { S.lastTick = sec; Sound.play("tick"); }
     if (S.role === "worker" && left <= 0) clockOut(false, true); // the server enforces this too
   } else $("timer").textContent = "";
@@ -963,7 +1009,8 @@ $("viewBtn").onclick = toggleBigCam;
 
 function updateCamLabel() {
   const stage = S.stages > 1 ? " · " + t("공정 {stage}/{stages}", { stage: S.stage, stages: S.stages }) : "";
-  $("cam").textContent = (draw.console ? t("관제 · LAB {code} {lab}", { code: roomCode(Lab.id), lab: Lab.name }) + stage : `CAM-${roomCode(Lab.id)} · LAB ${roomCode(Lab.id)}${stage}`) + (updateHud.cam ?? "");
+  // the tape mark goes first: a narrow bar cuts the end of the label, never the mark
+  $("cam").textContent = (updateHud.cam ?? "") + (draw.console ? t("관제 · LAB {code} {lab}", { code: roomCode(Lab.id), lab: Lab.name }) + stage : `CAM-${roomCode(Lab.id)} · LAB ${roomCode(Lab.id)}${stage}`);
 }
 
 /**
@@ -1706,7 +1753,7 @@ function updateHud(cctv) {
   $("replayBtn").hidden = !cctv || !!S.play || S.lastTape?.lab !== S.labId;
   const roomOff = S.role === "worker" || !S.online || !!S.closed; // the open room's record: for those waiting or watching
   if ($("roomBtn").hidden !== roomOff) $("roomBtn").hidden = roomOff;
-  const cam = S.play ? " ▶ " + t("녹화 재생 중 #{id} {sec}초", { id: S.play.tape.logId, sec: Math.floor((performance.now() - S.play.start) / 1000) }) : "";
+  const cam = S.play ? "▶ " + t("녹화 재생 중 #{id} {sec}초", { id: S.play.tape.logId, sec: Math.floor((performance.now() - S.play.start) / 1000) }) + " · " : "";
   if (cam !== updateHud.cam) { updateHud.cam = cam; updateCamLabel(); }
   // the building clock: the same zone for every worker, wherever they live (lab 4's board uses it too)
   const clock = SITE_ZONE + " " + siteClock(serverNow());
@@ -1715,6 +1762,9 @@ function updateHud(cctv) {
     $("clock").textContent = clock;
     lastClock = clock;
   }
+  // a registered newcomer who has not worked yet: the button to press blinks
+  const beckon = S.role === "viewer" && !!S.nick && !S.closed && $("notice").hidden && $("intro").hidden && !workedBefore();
+  if ($("joinTip").hidden === beckon) { $("joinTip").hidden = !beckon; $("join").classList.toggle("beckon", beckon); }
   placeBubble();
 }
 
@@ -2106,7 +2156,7 @@ $("intro").onsubmit = (e) => {
 const badge = setupIntro({ store, keyLook: "shift.look" + suffix, beforeReload: () => { const n = $("nick").value.trim(); if (n) store.set("shift.nick" + suffix, n); } });
 $("introSkip").onclick = closeIntro;
 $("who").onclick = openIntro;
-openIntro();
+if (store.get("shift.notice")) openIntro(); else openNotice(); // the notice comes first, once
 
 // Pixel fonts the canvases use (Galmuri, SIL OFL 1.1, served from fonts/): ask for them up
 // front, since a canvas alone never makes the browser load a web font.

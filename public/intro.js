@@ -21,15 +21,16 @@ export function setupIntro({ store, keyLook, beforeReload }) {
   store.set(keyLook, look);
 
   // language: native names, never translated
-  const row = $("langRow");
-  for (const l of LANGS) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = l.name;
-    b.lang = l.id;
-    if (l.id === lang) b.className = "on";
-    b.onclick = () => { if (l.id !== lang) { beforeReload?.(); setLang(l.id); } };
-    row.append(b);
+  for (const row of document.querySelectorAll(".langRow")) { // the notice and the form each have one
+    for (const l of LANGS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = l.name;
+      b.lang = l.id;
+      if (l.id === lang) b.className = "on";
+      b.onclick = () => { if (l.id !== lang) { beforeReload?.(); setLang(l.id); } };
+      row.append(b);
+    }
   }
 
   const grid = $("lookGrid");
