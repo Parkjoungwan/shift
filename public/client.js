@@ -12,6 +12,7 @@ import { setupIntro } from "./intro.js";
 import { goalOf, renderNotice, totalShifts } from "./notice.js";
 import { faceCanvas } from "./badge.js";
 import * as Sound from "./sound.js";
+import { runTutorial, SHIFT_MS as TUT_SHIFT_MS } from "./tutorial.js";
 
 // ---------- language: the static page ----------
 
@@ -77,6 +78,7 @@ try {
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
+const TUT = qs.get("tutorial") === "1"; // the practice round (tutorial.js): offline, LAB 00, then a reload into the building
 
 // Storage can be blocked inside third-party iframes (itch.io), so never rely on it.
 const store = {
@@ -336,9 +338,10 @@ function goOffline(notice = null) {
   localSync("viewer");
 }
 function localSync(role, extra = {}) {
-  handle({ t: "sync", now: Date.now(), day: S.day, lab: L.labId, stage: stageOf(L.labId), stages: stagesOf(L.labId), characters: [...labFor(L.labId).characters, "control"], viewers: 1, shift: L.shift, queue: [], choosing: null, you: { role, ...extra } });
+  // the practice round (tutorial.js) sets its own queue, equipment and head count
+  handle({ t: "sync", now: Date.now(), day: S.day, lab: L.labId, stage: stageOf(L.labId), stages: stagesOf(L.labId), characters: L.characters ?? [...labFor(L.labId).characters, "control"], viewers: L.viewers ?? 1, shift: L.shift, queue: L.queue ?? [], choosing: null, you: { role, ...extra } });
 }
-function localSave() { store.set("shift.solo", JSON.stringify({ world: S.world, day: S.day, labId: L.labId, state: L.state, echo: L.echo, pins: S.pins, filed: (S.archive ?? []).filter((r) => r.offline) })); }
+function localSave() { if (L.tutorial) return; store.set("shift.solo", JSON.stringify({ world: S.world, day: S.day, labId: L.labId, state: L.state, echo: L.echo, pins: S.pins, filed: (S.archive ?? []).filter((r) => r.offline) })); }
 /** Same rule as the server: the worker may not change the fields the puzzle depends on. */
 function localWorld(world) {
   return { ...labFor(L.labId).local.publicWorld(world, L.state), echo: L.echo };
@@ -347,8 +350,8 @@ function localServer(msg) {
   if (typeof msg === "string") return;
   const nick = S.nick || t("근무자"); // offline only: this name never reaches the server
   switch (msg.t) {
-    case "queue.join": return localSync("offered", { deadline: Date.now() + 3600e3 });
-    case "queue.leave": return localSync("viewer");
+    case "queue.join": return S.tutorial ? S.tutorial.join() : localSync("offered", { deadline: Date.now() + 3600e3 });
+    case "queue.leave": return S.tutorial ? undefined : localSync("viewer");
     case "shift.start":
       if (msg.reject && L.startWorld) {
         L.state = structuredClone(L.startState); L.echo = L.startEcho;
@@ -358,8 +361,9 @@ function localServer(msg) {
       L.startWorld = structuredClone(S.world); L.startState = structuredClone(L.state); L.startEcho = L.echo;
       L.startPins = structuredClone(S.pins);
       L.notesThisShift = 0; L.ring = []; L.stamped = new Set();
-      L.shift = { logId: ++L.logId, nick, character: msg.character, startedAt: Date.now(), capAt: Date.now() + 60000 };
-      return localSync("worker");
+      L.shift = { logId: ++L.logId, nick, character: msg.character, startedAt: Date.now(), capAt: Date.now() + (L.tutorial ? TUT_SHIFT_MS : 60000) };
+      localSync("worker");
+      return S.tutorial?.started();
     case "checkpoint": handle({ t: "world", world: localWorld(msg.world) }); return localSave();
     case "lab.read": {
       const seen = L.shift && labFor(L.labId).local.read?.(L.state, L.shift.character);
@@ -453,7 +457,8 @@ function localServer(msg) {
         }
       }
       localSave();
-      return localSync("viewer");
+      localSync("viewer");
+      return S.tutorial?.ended();
     }
     case "note.add":
       if (L.notesThisShift >= S.limits.notesPerShift) return;
@@ -472,11 +477,11 @@ function setRole(role) {
   $("write").hidden = role !== "worker";
   $("join").hidden = role !== "viewer";
   $("who").hidden = role === "worker";
-  $("leave").hidden = role !== "queued" && role !== "offered";
+  $("leave").hidden = (role !== "queued" && role !== "offered") || !!S.tutorial; // the practice queue is not left
   $("end").hidden = role !== "worker";
   $("offer").hidden = role !== "offered";
   if (role === "offered" || role === "worker") $("notice").hidden = true;
-  if (role === "offered") $("rejectRow").hidden = !S.log.some((e) => e.day === S.day && !e.rejected);
+  if (role === "offered") $("rejectRow").hidden = !!S.tutorial || !S.log.some((e) => e.day === S.day && !e.rejected);
   if (role === "worker" && was !== "worker") { closeEditor(); $("reject").checked = false; S.notesLeft = S.limits.notesPerShift; }
   renderControl();
 }
@@ -588,6 +593,7 @@ function setWorld(next) {
   if (prev && S.worldKnown && prev.lab === S.world.lab) {
     narrate(prev, S.world);
     if ((S.world.lever && !prev.lever) || (S.world.out && !prev.out)) celebrate(); // everyone watching sees it too
+    S.tutorial?.world(prev, S.world);
   }
 }
 
@@ -1753,7 +1759,9 @@ function updateHud(cctv) {
   $("replayBtn").hidden = !cctv || !!S.play || S.lastTape?.lab !== S.labId;
   const roomOff = S.role === "worker" || !S.online || !!S.closed; // the open room's record: for those waiting or watching
   if ($("roomBtn").hidden !== roomOff) $("roomBtn").hidden = roomOff;
-  const cam = S.play ? "▶ " + t("녹화 재생 중 #{id} {sec}초", { id: S.play.tape.logId, sec: Math.floor((performance.now() - S.play.start) / 1000) }) + " · " : "";
+  // a practice colleague (tutorial.js) is on shift now, not on tape
+  const cam = S.play?.tape.live ? "● " + t("근무 중 #{id}", { id: S.play.tape.logId }) + " · "
+    : S.play ? "▶ " + t("녹화 재생 중 #{id} {sec}초", { id: S.play.tape.logId, sec: Math.floor((performance.now() - S.play.start) / 1000) }) + " · " : "";
   if (cam !== updateHud.cam) { updateHud.cam = cam; updateCamLabel(); }
   // the building clock: the same zone for every worker, wherever they live (lab 4's board uses it too)
   const clock = SITE_ZONE + " " + siteClock(serverNow());
@@ -1763,8 +1771,11 @@ function updateHud(cctv) {
     lastClock = clock;
   }
   // a registered newcomer who has not worked yet: the button to press blinks
-  const beckon = S.role === "viewer" && !!S.nick && !S.closed && $("notice").hidden && $("intro").hidden && !workedBefore();
+  // (in the practice round: until the player has queued)
+  const beckon = S.role === "viewer" && !S.closed && $("notice").hidden && $("intro").hidden && (S.tutorial ? S.tutorial.wantsJoin : !!S.nick && !workedBefore());
   if ($("joinTip").hidden === beckon) { $("joinTip").hidden = !beckon; $("join").classList.toggle("beckon", beckon); }
+  const leaveNow = (S.tutorial?.phase === "opened" || (S.tutorial?.phase === "work" && S.world?.locked)) && S.role === "worker" && !S.ending; // practice: the door is open, time to hand over
+  if ($("end").classList.contains("beckon") !== leaveNow) $("end").classList.toggle("beckon", leaveNow);
   placeBubble();
 }
 
@@ -2121,6 +2132,62 @@ $("join").onclick = () => (S.nick ? send({ t: "queue.join" }) : openIntro());
 $("leave").onclick = () => send({ t: "queue.leave" });
 $("end").onclick = () => clockOut(false);
 $("write").onclick = writeNote;
+
+// ---------- the tutorial (docs/tutorial.md, tutorial.js) ----------
+
+/** Sets ?tutorial= and reloads: the practice runs offline, and the building wants a fresh start after it. */
+function tutorialGo(value) {
+  const url = new URL(location.href);
+  url.searchParams.set("tutorial", value);
+  location.replace(url);
+}
+/** The three-panel strip: three drawings, a line of text on the last, then practise or skip. */
+const STRIP = { timer: 0, boil: 0 };
+function openStrip() {
+  const img = $("tutImg"), dots = [...document.querySelectorAll("#tutStrip .tutDots i")];
+  let k = 0, frame = 0;
+  const show = () => {
+    dots.forEach((d, i) => d.classList.toggle("on", i === k));
+    $("tutCap").classList.toggle("on", k === 2);
+    $("tutGo").classList.toggle("beckon", k === 2);
+  };
+  clearInterval(STRIP.timer); clearInterval(STRIP.boil);
+  // two tracings of each drawing, swapped: the lines boil like a hand-drawn cartoon
+  STRIP.boil = setInterval(() => { frame++; img.src = `./tut/strip${k + 1}${frame % 2 ? "b" : "a"}.png`; }, 220);
+  STRIP.timer = setInterval(() => { if (k < 2) { k++; show(); } else clearInterval(STRIP.timer); }, 2600);
+  img.src = "./tut/strip1a.png";
+  show();
+  $("tutStrip").hidden = false;
+}
+function closeStrip() { clearInterval(STRIP.timer); clearInterval(STRIP.boil); $("tutStrip").hidden = true; }
+$("tutGo").onclick = () => { closeStrip(); tutorialGo("1"); };
+$("tutSkip").onclick = () => { closeStrip(); store.set("shift.tutorial", "skip"); if (!S.nick) openIntro(); };
+$("tutHelp").onclick = openStrip;
+
+/** The practice round: LAB 00 on the offline rules, two practice colleagues around the player. */
+function startTutorial() {
+  S.offline = true; S.online = false;
+  Object.assign(L, { tutorial: true, labId: 0, state: labFor(0).local.newState(), echo: null, characters: ["key"], viewers: 3, queue: [], logId: 0, noteId: 0 });
+  $("conn").textContent = t("연습실 · 서버에 연결하지 않습니다");
+  $("tutHelp").hidden = true;
+  const saved = store.get("shift.nick" + suffix);
+  if (saved) onRegistered(saved);
+  useLab(0);
+  setWorld(localWorld(Lab.fresh()));
+  runTutorial({ S, L, sync: localSync, handle, playTape, say, celebrate, toggleDrawer, openDetail, closeDetail, nick: () => S.nick || t("신규 근무자"), done: tutorialDone });
+}
+function tutorialDone() {
+  store.set("shift.tutorial", "done");
+  store.set("shift.notice", "1");
+  const img = $("tutWorld");
+  let frame = 0;
+  clearInterval(STRIP.boil);
+  STRIP.boil = setInterval(() => { frame++; img.src = `./tut/world${frame % 2 ? "b" : "a"}.png`; }, 220);
+  img.src = "./tut/worlda.png";
+  $("tutEnd").hidden = false;
+}
+$("tutLive").onclick = () => tutorialGo("done");
+$("tutAgain").onclick = () => tutorialGo("1");
 // ---------- registration: the first thing a visitor sees ----------
 
 S.nick = "";
@@ -2151,12 +2218,18 @@ $("intro").onsubmit = (e) => {
   S.pendingNick = name;
   if (S.online) send({ t: "hello", cid, nick: name, look: badge.look() });
   else onRegistered(name); // offline solo mode keeps the name locally
+  if ((S.tutorial?.phase === "watch" || S.tutorial?.phase === "retry") && S.nick) send({ t: "queue.join" }); // practice: registering was the way into the queue
 };
 // language picker and ID photo (intro.js); a language switch reloads, so keep what was typed
 const badge = setupIntro({ store, keyLook: "shift.look" + suffix, beforeReload: () => { const n = $("nick").value.trim(); if (n) store.set("shift.nick" + suffix, n); } });
 $("introSkip").onclick = closeIntro;
 $("who").onclick = openIntro;
-if (store.get("shift.notice")) openIntro(); else openNotice(); // the notice comes first, once
+// The first visit starts with the tutorial strip; ?tutorial=done marks it seen where storage is blocked (itch.io).
+const wantsStrip = !TUT && qs.get("tutorial") !== "done" && !store.get("shift.tutorial") && !workedBefore();
+if (TUT) { /* the practice round opens its own screens */ }
+else if (wantsStrip) openStrip();
+else if (store.get("shift.notice") || qs.get("tutorial") === "done") openIntro();
+else openNotice(); // the notice comes first, once
 
 // Pixel fonts the canvases use (Galmuri, SIL OFL 1.1, served from fonts/): ask for them up
 // front, since a canvas alone never makes the browser load a web font.
@@ -2172,4 +2245,4 @@ setInterval(() => { const now = performance.now(); tick(Math.min(0.1, (now - las
 window.__draw = draw; // for measuring frame cost
 
 renderPanels();
-connect();
+if (TUT) startTutorial(); else connect();

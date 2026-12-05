@@ -7,6 +7,7 @@ import { t } from "./i18n.js";
 
 /** One line per room: what to get done, never how. Keyed by room id (labs.js ORDER). */
 const GOALS = {
+  0: t("앞사람의 쪽지를 보고 단말기에 기호를 넣어 문을 여십시오."), // the practice room (lab0.js)
   1: t("도장 3개를 찍고 퇴근 레버를 당기십시오."),
   11: t("두 번 승인을 받아 문을 열고 퇴근 레버를 당기십시오."),
   2: t("압력판으로 게이트를 열고 퇴근 레버까지 올라가십시오."),

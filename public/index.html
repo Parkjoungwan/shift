@@ -166,6 +166,18 @@
   button.beckon { animation:beckon 1s steps(2, jump-none) infinite; }
   @keyframes beckon { from { background:var(--yellow); outline:0 solid transparent; } to { background:#fff; outline:calc(var(--u) * 3) solid var(--yellow); } }
   #shared { color:var(--yellow); background:none; border:0; box-shadow:none; font-family:var(--f-mono); text-decoration:underline; text-underline-offset:calc(var(--u) * 2); padding:0; }
+  /* the tutorial (docs/tutorial.md): the three-panel strip before anything else, and the closing sheet */
+  #tutStrip, #tutEnd { width:calc(var(--u) * 380); padding-bottom:calc(var(--u) * 8); z-index:8; }
+  .tutPic { width:calc(var(--u) * 352); height:calc(var(--u) * 194); margin:0 auto; border:calc(var(--u) * 1) solid var(--line); background:var(--paper); }
+  .tutPic img { width:100%; height:100%; display:block; image-rendering:pixelated; }
+  .tutDots { display:flex; gap:calc(var(--u) * 3); margin-top:calc(var(--u) * 4); }
+  .tutDots i { width:calc(var(--u) * 18); height:calc(var(--u) * 4); background:var(--shade); border:calc(var(--u) * 1) solid var(--line); }
+  .tutDots i.on { background:var(--ink); }
+  .tutCap { font:calc(var(--u) * 13)/1.35 var(--f-title); margin:calc(var(--u) * 4) 0 0; min-height:1.35em; text-align:center; }
+  #tutCap { visibility:hidden; }
+  #tutCap.on { visibility:visible; }
+  .tutBtns { justify-content:flex-end; margin-top:calc(var(--u) * 6); }
+  #tutHelp { padding:0 calc(var(--u) * 5); }
   #shared.up { color:#fff; }
   #goal { flex:1 1 0; min-width:0; text-align:center; color:var(--yellow); font-size:calc(var(--u) * 9); line-height:1.15; }
   #offerGoal { margin-bottom:calc(var(--u) * 7); background:#fff3c4; border:calc(var(--u) * 1) solid var(--ink); padding:calc(var(--u) * 2) calc(var(--u) * 5); }
@@ -296,6 +308,7 @@
     <div id="goal" hidden></div>
     <div class="group">
       <button id="shared" title="이 건물의 공문을 다시 봅니다" hidden></button>
+      <button id="tutHelp" title="튜토리얼 그림을 다시 봅니다">?</button>
       <button id="write" class="primary" hidden title="N: 다음 근무자에게 그림 쪽지 남기기">✎ 쪽지 남기기 (N)</button>
       <button id="end" hidden>퇴근</button>
     </div>
@@ -333,6 +346,22 @@
   </div>
   <div id="ai" hidden></div>
   <div id="clearStamp" hidden><div class="seal"><span id="clearSeal">승인</span><small id="clearSealSub"></small></div><div class="label" id="clearLabel"></div></div>
+
+  <div id="tutStrip" class="win" hidden>
+    <h2>감독관 · 신규 근무자 안내</h2>
+    <div class="row langRow"><span class="dim">Language</span></div>
+    <div class="tutPic"><img id="tutImg" alt=""></div>
+    <div class="tutDots"><i></i><i></i><i></i></div>
+    <p id="tutCap" class="tutCap">내가 한 만큼, 다음 사람이 이어서 합니다.</p>
+    <div class="row tutBtns"><button id="tutSkip">건너뛰기</button><button id="tutGo" class="primary">연습하기 (1분)</button></div>
+  </div>
+
+  <div id="tutEnd" class="win" hidden>
+    <h2>감독관 · 연습 끝</h2>
+    <div class="tutPic"><img id="tutWorld" alt=""></div>
+    <p class="tutCap">실제 게임에서는 다음 사람이 다른 플레이어입니다.</p>
+    <div class="row tutBtns"><button id="tutAgain">다시 연습</button><button id="tutLive" class="primary">진짜 건물로 출근하기</button></div>
+  </div>
 
   <div id="notice" class="win" hidden>
     <h2>공문 · 현장 인계 통지</h2>

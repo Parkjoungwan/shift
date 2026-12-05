@@ -1,60 +1,60 @@
 {
  "감독관": [
-  "public/client.js:46",
-  "public/client.js:49",
-  "public/client.js:2080",
+  "public/client.js:47",
+  "public/client.js:50",
+  "public/client.js:2091",
   "public/directives.js:62",
   "public/index.html"
  ],
  "익명 근무자": [
-  "public/client.js:49"
+  "public/client.js:50"
  ],
  "출근하려면 먼저 근무자 등록을 해 주세요": [
-  "public/client.js:98"
+  "public/client.js:100"
  ],
  "쪽지는 근무 중이나 퇴근 후 60초 안에만 붙일 수 있습니다": [
-  "public/client.js:99"
- ],
- "이번 근무의 쪽지를 모두 썼습니다": [
-  "public/client.js:100",
-  "public/client.js:2040"
- ],
- "쪽지 그림이 너무 크거나 잘못되었습니다": [
   "public/client.js:101"
  ],
- "이 브라우저는 출근과 쪽지 작성이 제한되었습니다": [
+ "이번 근무의 쪽지를 모두 썼습니다": [
   "public/client.js:102",
-  "public/client.js:179"
+  "public/client.js:2051"
  ],
- "이번 근무의 도장을 모두 썼습니다": [
+ "쪽지 그림이 너무 크거나 잘못되었습니다": [
   "public/client.js:103"
  ],
- "핀을 꽂을 수 없는 자리입니다": [
-  "public/client.js:104"
+ "이 브라우저는 출근과 쪽지 작성이 제한되었습니다": [
+  "public/client.js:104",
+  "public/client.js:181"
  ],
- "관제 근무 중에만 할 수 있습니다": [
+ "이번 근무의 도장을 모두 썼습니다": [
   "public/client.js:105"
  ],
- "조금 천천히 해 주세요": [
+ "핀을 꽂을 수 없는 자리입니다": [
   "public/client.js:106"
  ],
- "이 장비로는 할 수 없습니다": [
+ "관제 근무 중에만 할 수 있습니다": [
   "public/client.js:107"
  ],
- "요청이 너무 잦습니다. 잠시 뒤에 다시 해 주세요": [
+ "조금 천천히 해 주세요": [
   "public/client.js:108"
  ],
- "건물이 폐쇄되었습니다. 기록만 열람할 수 있습니다": [
-  "public/client.js:109",
-  "public/notice.js:53"
+ "이 장비로는 할 수 없습니다": [
+  "public/client.js:109"
  ],
- "최근 24시간 근무 한도(20번)를 채웠습니다. 쉬는 동안 기록을 둘러보세요": [
+ "요청이 너무 잦습니다. 잠시 뒤에 다시 해 주세요": [
   "public/client.js:110"
  ],
+ "건물이 폐쇄되었습니다. 기록만 열람할 수 있습니다": [
+  "public/client.js:111",
+  "public/notice.js:54"
+ ],
+ "최근 24시간 근무 한도(20번)를 채웠습니다. 쉬는 동안 기록을 둘러보세요": [
+  "public/client.js:112"
+ ],
  "퇴근": [
-  "public/client.js:112",
-  "public/client.js:631",
-  "public/client.js:1420",
+  "public/client.js:114",
+  "public/client.js:637",
+  "public/client.js:1426",
   "public/console.js:242",
   "public/directives.js:58",
   "public/lab9.js:35",
@@ -62,262 +62,262 @@
   "public/index.html"
  ],
  "실험실 종료": [
-  "public/client.js:112"
+  "public/client.js:114"
  ],
  "자리 비움": [
-  "public/client.js:112",
-  "public/client.js:1420"
+  "public/client.js:114",
+  "public/client.js:1426"
  ],
  "근무 시간 종료": [
-  "public/client.js:112"
+  "public/client.js:114"
  ],
  "연결 끊김": [
-  "public/client.js:112",
-  "public/client.js:1420"
+  "public/client.js:114",
+  "public/client.js:1426"
  ],
  "관리자 조치": [
-  "public/client.js:112",
-  "public/client.js:1420"
+  "public/client.js:114",
+  "public/client.js:1426"
  ],
  "산재": [
-  "public/client.js:112",
-  "public/client.js:1420",
+  "public/client.js:114",
+  "public/client.js:1426",
   "public/console.js:242",
   "public/index.html"
  ],
  "다른 탭에서 접속해 이 탭은 끊겼습니다": [
-  "public/client.js:150",
-  "public/client.js:283"
+  "public/client.js:152",
+  "public/client.js:285"
  ],
  "서버가 붐벼 혼자 모드로 진행합니다 (잠시 뒤 새로고침)": [
-  "public/client.js:153",
-  "public/client.js:278"
+  "public/client.js:155",
+  "public/client.js:280"
  ],
  "서버에 다시 연결하지 못해 혼자 모드로 진행합니다": [
-  "public/client.js:158"
+  "public/client.js:160"
  ],
  "연결 끊김, 다시 연결 중…": [
-  "public/client.js:159"
+  "public/client.js:161"
  ],
  "현장이 이전 근무 시작 시점으로 되돌아갔습니다": [
-  "public/client.js:202"
+  "public/client.js:204"
  ],
  "이의가 접수되었습니다. 직전 근무자의 결과는 무효입니다.": [
-  "public/client.js:202"
+  "public/client.js:204"
  ],
  "쪽지를 붙였습니다. {n}장 더 쓸 수 있습니다": [
-  "public/client.js:227"
+  "public/client.js:229"
  ],
  "쪽지를 붙였습니다": [
-  "public/client.js:227"
+  "public/client.js:229"
  ],
  "{prev} 공정 {stage} 완료. 다음 공정은 다른 방입니다: {lab}.": [
-  "public/client.js:262"
- ],
- "실험실 {from} 종료. 공정표(M)에 결재되었습니다. 실험실 {to}, {lab}.": [
-  "public/client.js:263"
- ],
- "인력이 충원되어 검토 절차가 {n}단계로 늘었습니다.": [
   "public/client.js:264"
  ],
+ "실험실 {from} 종료. 공정표(M)에 결재되었습니다. 실험실 {to}, {lab}.": [
+  "public/client.js:265"
+ ],
+ "인력이 충원되어 검토 절차가 {n}단계로 늘었습니다.": [
+  "public/client.js:266"
+ ],
  "두 버튼이 동시에 눌리지 않았습니다": [
-  "public/client.js:274"
+  "public/client.js:276"
  ],
  "요청이 너무 많아 연결이 끊겼습니다. 혼자 모드로 진행합니다": [
-  "public/client.js:278"
+  "public/client.js:280"
  ],
  "단말기가 잠겼습니다. 이번 근무에는 더 입력할 수 없습니다.": [
-  "public/client.js:291"
+  "public/client.js:293"
  ],
  "입력이 없어 자동 퇴근되었습니다": [
-  "public/client.js:295"
+  "public/client.js:297"
  ],
  "근무 시간이 끝났습니다": [
-  "public/client.js:295"
+  "public/client.js:297"
  ],
  "관리자가 근무를 종료했습니다": [
-  "public/client.js:295"
+  "public/client.js:297"
  ],
  "이용이 제한되었습니다": [
-  "public/client.js:295"
+  "public/client.js:297"
  ],
  "근무가 종료되었습니다": [
-  "public/client.js:295"
+  "public/client.js:297"
  ],
  "신고가 접수되었습니다": [
-  "public/client.js:298"
+  "public/client.js:300"
  ],
  "요청이 거부되었습니다: {code}": [
-  "public/client.js:301"
+  "public/client.js:303"
  ],
  "오프라인 혼자 모드 (서버에 연결되지 않음)": [
-  "public/client.js:335"
+  "public/client.js:337"
  ],
  "근무자": [
-  "public/client.js:348"
+  "public/client.js:351"
  ],
  "공용 건물 · 근무 {n}번 · {v}명 접속": [
-  "public/client.js:495"
+  "public/client.js:500"
  ],
  "이 방의 목표": [
-  "public/client.js:501",
+  "public/client.js:506",
   "public/index.html"
  ],
  "확인": [
-  "public/client.js:506"
+  "public/client.js:511"
  ],
  "확인 · 근무자 등록": [
-  "public/client.js:506"
+  "public/client.js:511"
  ],
  "연결됨": [
-  "public/client.js:522"
+  "public/client.js:527"
  ],
  "실험 {n}회차": [
-  "public/client.js:524"
+  "public/client.js:529"
  ],
  "건물 폐쇄 · 기록 열람만": [
-  "public/client.js:527"
+  "public/client.js:532"
  ],
  "관전 중": [
-  "public/client.js:527"
+  "public/client.js:532"
  ],
  "근무자가 없습니다": [
-  "public/client.js:527"
+  "public/client.js:532"
  ],
  "출근 대기 {n}번째": [
-  "public/client.js:528"
+  "public/client.js:533"
  ],
  "내 차례! 장비를 고르세요": [
-  "public/client.js:529",
-  "public/client.js:1490"
+  "public/client.js:534",
+  "public/client.js:1496"
  ],
  "근무 중 · {equip}": [
-  "public/client.js:530"
- ],
- "{nick} 님이 출근 준비 중": [
   "public/client.js:535"
  ],
+ "{nick} 님이 출근 준비 중": [
+  "public/client.js:540"
+ ],
  "근무자 없음": [
-  "public/client.js:535",
-  "public/client.js:1263",
-  "public/notice.js:61",
+  "public/client.js:540",
+  "public/client.js:1269",
+  "public/notice.js:62",
   "public/index.html"
  ],
  "(없음)": [
-  "public/client.js:536"
+  "public/client.js:541"
  ],
  "{day}회차 · #{id} {nick} · {equip} · 진행 {progress}": [
-  "public/client.js:545"
+  "public/client.js:550"
  ],
  "인수 거부됨": [
-  "public/client.js:545",
-  "public/client.js:1418",
-  "public/notice.js:67"
+  "public/client.js:550",
+  "public/client.js:1424",
+  "public/notice.js:68"
  ],
  "신고": [
-  "public/client.js:551",
+  "public/client.js:556",
   "public/index.html"
  ],
  "닉네임 신고": [
-  "public/client.js:551"
+  "public/client.js:556"
  ],
  "승인": [
-  "public/client.js:631",
+  "public/client.js:637",
   "public/console.js:214",
   "public/lab11.js:286",
   "public/index.html"
  ],
  "인수인계 완료": [
-  "public/client.js:632"
+  "public/client.js:638"
  ],
  "공정 {stage}/{stages}": [
-  "public/client.js:632",
-  "public/client.js:1011",
+  "public/client.js:638",
+  "public/client.js:1017",
   "public/console.js:238"
  ],
  "실험 종료": [
-  "public/client.js:632"
+  "public/client.js:638"
  ],
  "LAB {code} {lab} · 감독관 결재 완료": [
-  "public/client.js:634"
+  "public/client.js:640"
  ],
  "LAB {code} {lab} · 공정 {stage} 완료 · 다음 공정으로": [
-  "public/client.js:635"
+  "public/client.js:641"
  ],
  "LAB {code} {lab} · 실험실 종료": [
-  "public/client.js:636"
+  "public/client.js:642"
  ],
  "감독관에게 남길 마지막 쪽지입니다. 말 대신 그림으로. 다 그렸으면 붙이세요. 그러면 퇴근입니다.": [
-  "public/client.js:691"
+  "public/client.js:697"
  ],
  "당신은 {id}번째 근무자입니다. 앞 근무자는 {nick}입니다. {equip} 지급. {sec}초는 충분합니다. 통계적으로는요.": [
-  "public/client.js:712"
+  "public/client.js:718"
  ],
  "근무자 {id}번. {equip} 지급. {sec}초는 충분합니다. 통계적으로는요.": [
-  "public/client.js:713"
+  "public/client.js:719"
  ],
  "관제석입니다. 번호 핀 {pins}개와 도장 {stamps}개가 지급됩니다. 지시문은 정해진 양식으로만 작성하십시오.": [
-  "public/client.js:727"
+  "public/client.js:733"
  ],
  "기록 중입니다. 퇴근하기 전 마지막 8초가 이 방에 남습니다.": [
-  "public/client.js:736"
+  "public/client.js:742"
  ],
  "흥미로운 선택입니다. 기록하겠습니다.": [
-  "public/client.js:737"
- ],
- "인수인계 쪽지는 N 키로 남깁니다. 다음 근무자가 이 자리에서 봅니다.": [
   "public/client.js:743"
  ],
+ "인수인계 쪽지는 N 키로 남깁니다. 다음 근무자가 이 자리에서 봅니다.": [
+  "public/client.js:749"
+ ],
  "소리 끔": [
-  "public/client.js:775"
+  "public/client.js:781"
  ],
  "소리": [
-  "public/client.js:775",
+  "public/client.js:781",
   "public/index.html"
  ],
  "산재 발생. 원인은 기록되지 않았습니다. 근무자 {id}번을 즉시 퇴근 처리합니다. 다음 근무자에게 알릴지는 당신의 몫입니다.": [
-  "public/client.js:814"
+  "public/client.js:820"
  ],
  "산재 발생: {trap}. 근무자 {id}번을 즉시 퇴근 처리합니다. 현장은 그대로 인계됩니다.": [
-  "public/client.js:815"
+  "public/client.js:821"
  ],
  "함정": [
-  "public/client.js:815",
+  "public/client.js:821",
   "public/console.js:385",
   "public/console.js:402",
   "public/directives.js:60"
  ],
  "({n}초)": [
-  "public/client.js:871"
+  "public/client.js:877"
  ],
  "{n}초 남음": [
-  "public/client.js:884"
+  "public/client.js:890"
  ],
  "{n}회": [
-  "public/client.js:907",
+  "public/client.js:913",
   "public/lab13.js:191",
   "public/lab3.js:310"
  ],
  "단말기 · 기호 {n}개를 순서대로 · 남은 시도 {tries}": [
-  "public/client.js:919"
+  "public/client.js:925"
  ],
  "기호 {n}": [
-  "public/client.js:931"
+  "public/client.js:937"
  ],
  "도면 (V)": [
-  "public/client.js:1006"
+  "public/client.js:1012"
  ],
  "관제 · LAB {code} {lab}": [
-  "public/client.js:1013"
+  "public/client.js:1019"
  ],
  "서명 #{id}": [
-  "public/client.js:1134"
+  "public/client.js:1140"
  ],
  "출근 준비 중": [
-  "public/client.js:1169"
+  "public/client.js:1175"
  ],
  "없음": [
-  "public/client.js:1169",
+  "public/client.js:1175",
   "public/lab12.js:309",
   "public/lab14.js:288",
   "public/lab15.js:206",
@@ -330,312 +330,321 @@
   "public/nightshift.js:372"
  ],
  "{n}초": [
-  "public/client.js:1171",
-  "public/client.js:1704"
+  "public/client.js:1177",
+  "public/client.js:1710"
  ],
  "녹화 #{id}": [
-  "public/client.js:1231"
+  "public/client.js:1237"
  ],
  "근무 중 · 녹화는 퇴근 뒤 송출됩니다": [
-  "public/client.js:1263"
+  "public/client.js:1269"
  ],
  "근무자 출근 준비 중": [
-  "public/client.js:1263"
+  "public/client.js:1269"
  ],
  "{d}일 {h}시간": [
-  "public/client.js:1276"
+  "public/client.js:1282"
  ],
  "{h}시간 {m}분": [
-  "public/client.js:1276"
+  "public/client.js:1282"
  ],
  "{m}분": [
-  "public/client.js:1276"
+  "public/client.js:1282"
  ],
  "근무 {shifts} · 산재 {accidents} · {span}": [
-  "public/client.js:1278"
+  "public/client.js:1284"
  ],
  "공정표 {n}/{total}": [
-  "public/client.js:1293"
+  "public/client.js:1299"
  ],
  "공정표 · {n}회차": [
-  "public/client.js:1295"
+  "public/client.js:1301"
  ],
  "건물 폐쇄": [
-  "public/client.js:1295"
+  "public/client.js:1301"
  ],
  "미공개": [
-  "public/client.js:1305"
+  "public/client.js:1311"
  ],
  "마무리 {nick}": [
-  "public/client.js:1307",
-  "public/client.js:1377"
+  "public/client.js:1313",
+  "public/client.js:1383"
  ],
  "지금 근무 중인 방": [
-  "public/client.js:1308"
+  "public/client.js:1314"
  ],
  "근무자 {names} 외 {n}명": [
-  "public/client.js:1317"
+  "public/client.js:1323"
  ],
  "근무자 {names}": [
-  "public/client.js:1318"
- ],
- "녹화 없음": [
-  "public/client.js:1324",
-  "public/client.js:1410"
- ],
- "기록 보기": [
   "public/client.js:1324"
  ],
+ "녹화 없음": [
+  "public/client.js:1330",
+  "public/client.js:1416"
+ ],
+ "기록 보기": [
+  "public/client.js:1330"
+ ],
  "보존": [
-  "public/client.js:1343"
+  "public/client.js:1349"
  ],
  "감독관이 보존 표시를 해 둔 기록입니다": [
-  "public/client.js:1344"
+  "public/client.js:1350"
  ],
  "(아직 끝난 실험실이 없습니다)": [
-  "public/client.js:1355"
+  "public/client.js:1361"
  ],
  "{run}회차 LAB {code} {lab}": [
-  "public/client.js:1357"
+  "public/client.js:1363"
  ],
  "열람": [
-  "public/client.js:1359"
+  "public/client.js:1365"
  ],
  "이 방이 열린 뒤로 아직 녹화된 근무가 없습니다": [
-  "public/client.js:1368"
+  "public/client.js:1374"
  ],
  "이 실험실의 녹화가 없습니다": [
-  "public/client.js:1368"
+  "public/client.js:1374"
  ],
  "기록 보관소 · LAB {code} {lab}": [
-  "public/client.js:1377"
+  "public/client.js:1383"
  ],
  "마지막으로 나간 사람 {nick}": [
-  "public/client.js:1377"
+  "public/client.js:1383"
  ],
  "표시를 누르면 그 순간으로 갑니다": [
-  "public/client.js:1381",
+  "public/client.js:1387",
   "public/index.html"
  ],
  "현장 녹화 대장 · LAB {code} {lab}": [
-  "public/client.js:1387"
+  "public/client.js:1393"
  ],
  "개방 후 {span} · 근무 {shifts} · 녹화 {tapes}": [
-  "public/client.js:1388"
+  "public/client.js:1394"
  ],
  "앞선 녹화 {n}건은 생략": [
-  "public/client.js:1389"
+  "public/client.js:1395"
  ],
  "근무 중": [
-  "public/client.js:1419"
+  "public/client.js:1425"
  ],
  "마무리": [
-  "public/client.js:1420"
+  "public/client.js:1426"
  ],
  "시간 종료": [
-  "public/client.js:1420",
+  "public/client.js:1426",
   "public/index.html"
  ],
  "이 방은 결재가 끝나 기록 보관소로 넘어갔습니다": [
-  "public/client.js:1471"
+  "public/client.js:1477"
  ],
  "근무자님 차례입니다. 녹화 대장은 근무를 마친 뒤에도 열람하실 수 있습니다.": [
-  "public/client.js:1491"
+  "public/client.js:1497"
  ],
  "단말기 입력 · 열림": [
-  "public/client.js:1519"
+  "public/client.js:1525"
  ],
  "단말기 입력 · 1단계 통과": [
-  "public/client.js:1519"
+  "public/client.js:1525"
  ],
  "단말기 입력 · 틀림": [
-  "public/client.js:1519"
+  "public/client.js:1525"
  ],
  "단말기 입력 · 틀림 · 기호 교체": [
-  "public/client.js:1520"
+  "public/client.js:1526"
  ],
  "단말기 입력 · 이미 열림": [
-  "public/client.js:1520"
+  "public/client.js:1526"
  ],
  "단말기 입력 · 지난 발급분 · 잠김": [
-  "public/client.js:1521"
+  "public/client.js:1527"
  ],
  "단말기 입력 · 잠김": [
-  "public/client.js:1521"
+  "public/client.js:1527"
  ],
  "인수 거부로 무효": [
-  "public/client.js:1528"
+  "public/client.js:1534"
  ],
  "#{id} {nick} 출근 · {equip}": [
-  "public/client.js:1531"
+  "public/client.js:1537"
  ],
  "#{id} {nick} 산재": [
-  "public/client.js:1532"
+  "public/client.js:1538"
  ],
  "#{id} 인수 거부 · 현장이 #{prev} 근무 시작 시점으로 되돌아감": [
-  "public/client.js:1536"
+  "public/client.js:1542"
  ],
  "단말기 입력 · {result}": [
-  "public/client.js:1541"
- ],
- "{n}번 핀 · {msg}": [
-  "public/client.js:1545"
- ],
- "{n}번 핀 꽂음": [
-  "public/client.js:1545"
- ],
- "{n}번 핀 뽑음": [
   "public/client.js:1547"
  ],
- "쪽지 #{id}에 「{stamp}」 도장": [
-  "public/client.js:1549",
-  "public/client.js:1557"
+ "{n}번 핀 · {msg}": [
+  "public/client.js:1551"
  ],
- "쪽지 #{id}의 도장 지움": [
-  "public/client.js:1549"
+ "{n}번 핀 꽂음": [
+  "public/client.js:1551"
  ],
- "쪽지 #{id} · {nick}": [
+ "{n}번 핀 뽑음": [
   "public/client.js:1553"
  ],
+ "쪽지 #{id}에 「{stamp}」 도장": [
+  "public/client.js:1555",
+  "public/client.js:1563"
+ ],
+ "쪽지 #{id}의 도장 지움": [
+  "public/client.js:1555"
+ ],
+ "쪽지 #{id} · {nick}": [
+  "public/client.js:1559"
+ ],
  "기호 교체 · 오답 누적": [
-  "public/client.js:1568"
+  "public/client.js:1574"
  ],
  "기호 교체 · 검증 통과, 다음 검증": [
-  "public/client.js:1568"
+  "public/client.js:1574"
  ],
  "기호 교체 · 인력 변동": [
-  "public/client.js:1568"
+  "public/client.js:1574"
  ],
  "기호 교체": [
-  "public/client.js:1568",
+  "public/client.js:1574",
   "public/index.html"
  ],
  "녹화 대장": [
-  "public/client.js:1671",
+  "public/client.js:1677",
   "public/index.html"
  ],
  "기록": [
-  "public/client.js:1671",
+  "public/client.js:1677",
   "public/directives.js:62"
  ],
  "내 차례입니다. {n}초 안에 장비를 고르지 않으면 차례가 넘어갑니다": [
-  "public/client.js:1696"
+  "public/client.js:1702"
  ],
  "{n}배": [
-  "public/client.js:1704"
+  "public/client.js:1710"
  ],
  "정지": [
-  "public/client.js:1704"
+  "public/client.js:1710"
  ],
  "▶ {i}/{n}번째 녹화 · #{id} {nick} · {equip}": [
-  "public/client.js:1707"
+  "public/client.js:1713"
  ],
  "일시정지": [
-  "public/client.js:1714",
+  "public/client.js:1720",
   "public/index.html"
  ],
  "재생": [
-  "public/client.js:1714"
+  "public/client.js:1720"
+ ],
+ "근무 중 #{id}": [
+  "public/client.js:1763"
  ],
  "녹화 재생 중 #{id} {sec}초": [
-  "public/client.js:1756"
+  "public/client.js:1764"
  ],
  "건물 표준시입니다. 사는 곳과 상관없이 모든 근무자가 같은 시계를 봅니다. 쪽지에 시각을 적을 때 이 시계를 쓰십시오.": [
-  "public/client.js:1761"
+  "public/client.js:1769"
  ],
  "{nick} · {equip} 의 쪽지": [
-  "public/client.js:1821"
+  "public/client.js:1832"
  ],
  "관제 도장 「{stamp}」": [
-  "public/client.js:1821"
+  "public/client.js:1832"
  ],
  "이 자리에 {n}장": [
-  "public/client.js:1835"
+  "public/client.js:1846"
  ],
  "클릭하면 한 장씩 넘겨 봅니다": [
-  "public/client.js:1836"
+  "public/client.js:1847"
  ],
  "클릭하면 반응·신고": [
-  "public/client.js:1836",
+  "public/client.js:1847",
   "public/index.html"
  ],
  "신고된 쪽지입니다. 클릭하면 표시합니다.": [
-  "public/client.js:1841",
-  "public/client.js:1883"
+  "public/client.js:1852",
+  "public/client.js:1894"
  ],
  "「{stamp}」 도장 지우기": [
-  "public/client.js:1878"
+  "public/client.js:1889"
  ],
  "「{stamp}」 도장 찍기": [
-  "public/client.js:1878"
+  "public/client.js:1889"
  ],
  "{n}번 핀 옮기기·고치기": [
-  "public/client.js:1918"
+  "public/client.js:1929"
  ],
  "{n}번 핀 꽂기": [
-  "public/client.js:1918"
+  "public/client.js:1929"
  ],
  "도면에서 {n}번 핀을 꽂을 곳을 누르세요": [
-  "public/client.js:1929"
+  "public/client.js:1940"
  ],
  "「{stamp}」 도장을 찍을 쪽지를 누르세요 (같은 도장을 다시 찍으면 지워집니다)": [
-  "public/client.js:1929"
+  "public/client.js:1940"
  ],
  "쪽지를 눌러 주세요": [
-  "public/client.js:1935"
+  "public/client.js:1946"
  ],
  "빈 공간을 눌러 주세요. 핀은 그 아래 바닥에 꽂힙니다": [
-  "public/client.js:1945"
+  "public/client.js:1956"
  ],
  "점프": [
-  "public/client.js:1987",
+  "public/client.js:1998",
   "public/directives.js:58"
  ],
  "{n}번 핀 · 지시문": [
-  "public/client.js:1991"
+  "public/client.js:2002"
  ],
  "색 {n}": [
-  "public/client.js:2034"
- ],
- "퇴근했습니다. 남은 시간 안에 다음 근무자에게 그림을 남길 수 있습니다. 퇴근한 자리에 붙습니다.": [
   "public/client.js:2045"
  ],
+ "퇴근했습니다. 남은 시간 안에 다음 근무자에게 그림을 남길 수 있습니다. 퇴근한 자리에 붙습니다.": [
+  "public/client.js:2056"
+ ],
  "관제석의 쪽지는 출입구에 붙습니다. 다음 근무자가 출근하자마자 봅니다.": [
-  "public/client.js:2047"
+  "public/client.js:2058"
  ],
  "다음 근무자에게 남길 그림입니다. 지금 서 있는 자리에 붙습니다. 글씨보다 그림이 잘 통합니다.": [
-  "public/client.js:2048"
+  "public/client.js:2059"
  ],
  "쪽지는 근무 중이나 퇴근 후 60초 안에만 남길 수 있습니다": [
-  "public/client.js:2055"
+  "public/client.js:2066"
  ],
  "그림을 먼저 그려 주세요": [
-  "public/client.js:2072"
+  "public/client.js:2083"
  ],
  "인수인계를 완료했습니다. 이제 퇴근하셔도 됩니다.": [
-  "public/client.js:2084",
+  "public/client.js:2095",
   "public/lab9.js:240"
  ],
  "저는 마지막 근무자가 남긴 그림을 받은 다음 근무자였습니다. 이제 압니다. 그 그림은 '퇴근해도 된다'는 뜻이었습니다. 감사합니다, 동료 여러분.": [
-  "public/client.js:2085"
+  "public/client.js:2096"
  ],
  "실험 {n}회차 종료 · 이번 회차의 근무자": [
-  "public/client.js:2087"
+  "public/client.js:2098"
  ],
  "동료 {nick}": [
-  "public/client.js:2091"
+  "public/client.js:2102"
+ ],
+ "연습실 · 서버에 연결하지 않습니다": [
+  "public/client.js:2171"
+ ],
+ "신규 근무자": [
+  "public/client.js:2177"
  ],
  "사용할 수 없는 이름입니다. 다른 이름을 입력해 주세요.": [
-  "public/client.js:2140"
+  "public/client.js:2207"
  ],
  "근무자 {nick}": [
-  "public/client.js:2142"
+  "public/client.js:2209"
  ],
  "이름을 입력해 주세요.": [
-  "public/client.js:2149"
+  "public/client.js:2216"
  ],
  "근무 중이나 대기 중에는 이름을 바꿀 수 없습니다.": [
-  "public/client.js:2150"
+  "public/client.js:2217"
  ],
  "{cam} · 현장 · 녹화": [
   "public/console.js:150"
@@ -1065,6 +1074,9 @@
  ],
  "이 항목만 무작위로": [
   "public/intro.js:44"
+ ],
+ "연습실": [
+  "public/lab0.js:14"
  ],
  "입사": [
   "public/lab1.js:32"
@@ -2244,80 +2256,126 @@
  "야간 교대": [
   "public/nightshift.js:441"
  ],
- "도장 3개를 찍고 퇴근 레버를 당기십시오.": [
+ "앞사람의 쪽지를 보고 단말기에 기호를 넣어 문을 여십시오.": [
   "public/notice.js:10"
  ],
- "두 번 승인을 받아 문을 열고 퇴근 레버를 당기십시오.": [
+ "도장 3개를 찍고 퇴근 레버를 당기십시오.": [
   "public/notice.js:11"
  ],
- "압력판으로 게이트를 열고 퇴근 레버까지 올라가십시오.": [
+ "두 번 승인을 받아 문을 열고 퇴근 레버를 당기십시오.": [
   "public/notice.js:12"
  ],
- "크레인으로 게이트를 열고 퇴근 레버를 당기십시오.": [
+ "압력판으로 게이트를 열고 퇴근 레버까지 올라가십시오.": [
   "public/notice.js:13"
  ],
- "벽의 기호를 단말기에 넣고 퇴근 레버를 당기십시오.": [
+ "크레인으로 게이트를 열고 퇴근 레버를 당기십시오.": [
   "public/notice.js:14"
  ],
- "나뉜 단서를 모아 단말기에 넣고 퇴근 레버를 당기십시오.": [
+ "벽의 기호를 단말기에 넣고 퇴근 레버를 당기십시오.": [
   "public/notice.js:15"
  ],
- "두 버튼을 함께 눌러 엘리베이터를 부르고 퇴근 레버를 당기십시오.": [
+ "나뉜 단서를 모아 단말기에 넣고 퇴근 레버를 당기십시오.": [
   "public/notice.js:16"
  ],
- "두 발판으로 무거운 문을 지나 퇴근 레버를 당기십시오.": [
+ "두 버튼을 함께 눌러 엘리베이터를 부르고 퇴근 레버를 당기십시오.": [
   "public/notice.js:17"
  ],
- "서명하고 위상을 바꿔 길을 만든 뒤 퇴근 레버를 당기십시오.": [
+ "두 발판으로 무거운 문을 지나 퇴근 레버를 당기십시오.": [
   "public/notice.js:18"
  ],
- "위상을 바꿔 상자를 압력판에 떨어뜨리고 퇴근 레버를 당기십시오.": [
+ "서명하고 위상을 바꿔 길을 만든 뒤 퇴근 레버를 당기십시오.": [
   "public/notice.js:19"
  ],
- "무너지는 발판을 건너 문 D를 지나 퇴근 레버를 당기십시오.": [
+ "위상을 바꿔 상자를 압력판에 떨어뜨리고 퇴근 레버를 당기십시오.": [
   "public/notice.js:20"
  ],
- "매분 바뀌는 발판을 건너 퇴근 레버를 당기십시오.": [
+ "무너지는 발판을 건너 문 D를 지나 퇴근 레버를 당기십시오.": [
   "public/notice.js:21"
  ],
- "오래된 쪽지를 읽고 밖으로 나가십시오.": [
+ "매분 바뀌는 발판을 건너 퇴근 레버를 당기십시오.": [
   "public/notice.js:22"
  ],
- "방금": [
-  "public/notice.js:33"
+ "오래된 쪽지를 읽고 밖으로 나가십시오.": [
+  "public/notice.js:23"
  ],
- "{n}분 전": [
+ "방금": [
   "public/notice.js:34"
  ],
- "{n}시간 전": [
+ "{n}분 전": [
   "public/notice.js:35"
  ],
- "{n}일 전": [
+ "{n}시간 전": [
   "public/notice.js:36"
  ],
+ "{n}일 전": [
+  "public/notice.js:37"
+ ],
  "문서번호 제{run}-{n}호": [
-  "public/notice.js:48"
+  "public/notice.js:49"
  ],
  "지금 출근하면 당신이 {n}번째 근무자입니다.": [
-  "public/notice.js:52"
+  "public/notice.js:53"
  ],
  "확인 중…": [
-  "public/notice.js:55"
- ],
- "{n}번": [
   "public/notice.js:56"
  ],
+ "{n}번": [
+  "public/notice.js:57"
+ ],
  "LAB {code} {lab} · {total}개 중 {n}번째": [
-  "public/notice.js:58"
+  "public/notice.js:59"
  ],
  "{n}명 접속": [
-  "public/notice.js:61"
+  "public/notice.js:62"
  ],
  "{nick} 근무 중": [
-  "public/notice.js:61"
+  "public/notice.js:62"
  ],
  "아직 기록이 없습니다": [
-  "public/notice.js:73"
+  "public/notice.js:74"
+ ],
+ "연습 동료 A 🤖": [
+  "public/tutorial.js:123"
+ ],
+ "연습 동료 B 🤖": [
+  "public/tutorial.js:124"
+ ],
+ "연습실입니다. 지금은 연습 동료 A가 근무 중입니다. 왼쪽 아래 「출근 대기」를 눌러 줄을 서십시오.": [
+  "public/tutorial.js:139"
+ ],
+ "다시 당신 차례입니다. 출입 카드를 고르십시오. 앞사람의 쪽지는 아직 단말기 옆에 있습니다.": [
+  "public/tutorial.js:147"
+ ],
+ "줄을 섰습니다. 당신 뒤에 연습 동료 B도 줄을 섰습니다. 대기열은 모두가 같이 봅니다.": [
+  "public/tutorial.js:157"
+ ],
+ "연습 동료 A가 퇴근했습니다. 단말기 옆에 쪽지를 남겼습니다. 당신 차례입니다. 장비를 고르십시오.": [
+  "public/tutorial.js:185"
+ ],
+ "단말기 옆 쪽지를 보십시오. 앞 근무자가 벽에서 읽은 기호입니다. 단말기 앞에서 E를 누르고 같은 기호를 넣으십시오.": [
+  "public/tutorial.js:192"
+ ],
+ "앞사람의 쪽지로 문을 열었습니다. 레버는 높아서 출입 카드로는 닿지 않습니다. 「퇴근」을 누르고 다음 근무자에게 쪽지를 남기십시오.": [
+  "public/tutorial.js:198"
+ ],
+ "단말기가 이번 근무 동안 잠겼습니다. 「퇴근」하면 다음 근무자에게 넘어갑니다.": [
+  "public/tutorial.js:200"
+ ],
+ "다음 근무자는 연습 동료 B, 보행 보조 장치입니다. 높은 곳에 오를 수 있습니다. 할 일을 그림으로 남겨 주십시오.": [
+  "public/tutorial.js:205"
+ ],
+ "연습 동료 B가 출근했습니다. 당신이 남긴 쪽지를 보고 있습니다.": [
+  "public/tutorial.js:227",
+  "public/tutorial.js:254"
+ ],
+ "연습 동료 B가 레버를 당겼습니다. 당신의 쪽지를 이어받아 방을 끝냈습니다.": [
+  "public/tutorial.js:236"
+ ],
+ "문이 닫혀 있어 연습 동료 B는 더 갈 수 없습니다. 출입 카드가 필요합니다.": [
+  "public/tutorial.js:259"
+ ],
+ "실제 건물에서도 이렇게 다음 사람이 이어서 다시 합니다. 「출근 대기」를 눌러 한 번 더 해 보십시오.": [
+  "public/tutorial.js:266"
  ],
  "인수인계 실험": [
   "public/index.html"
@@ -2383,6 +2441,30 @@
   "public/index.html"
  ],
  "닫기 (M)": [
+  "public/index.html"
+ ],
+ "감독관 · 신규 근무자 안내": [
+  "public/index.html"
+ ],
+ "내가 한 만큼, 다음 사람이 이어서 합니다.": [
+  "public/index.html"
+ ],
+ "건너뛰기": [
+  "public/index.html"
+ ],
+ "연습하기 (1분)": [
+  "public/index.html"
+ ],
+ "감독관 · 연습 끝": [
+  "public/index.html"
+ ],
+ "실제 게임에서는 다음 사람이 다른 플레이어입니다.": [
+  "public/index.html"
+ ],
+ "다시 연습": [
+  "public/index.html"
+ ],
+ "진짜 건물로 출근하기": [
   "public/index.html"
  ],
  "공문 · 현장 인계 통지": [
@@ -2581,6 +2663,9 @@
   "public/index.html"
  ],
  "이 건물의 공문을 다시 봅니다": [
+  "public/index.html"
+ ],
+ "튜토리얼 그림을 다시 봅니다": [
   "public/index.html"
  ],
  "N: 다음 근무자에게 그림 쪽지 남기기": [
