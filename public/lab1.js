@@ -344,9 +344,9 @@ export function drawOverlay(ctx, opts) {
   });
   ctx.restore();
   drawOldNote(ctx);
-  drawBoard(ctx, world, readsBoard(world, actor, cctv));
+  drawBoard(ctx, world, readsBoard(world, actor, cctv), opts);
   if (!opts.noDarkness) drawDarkness(ctx, opts);
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 /** A stamp's number on a square of its equipment's colour (green once stamped). Plain digits read at any size. */
@@ -379,16 +379,16 @@ function drawOldNote(ctx) {
  * front of it (legible); everyone else, the CCTV and the tapes see three blank slips. Tiers 2-3:
  * a pointer to the console. The order itself is never painted where a camera can read it.
  */
-function drawBoard(ctx, world, legible) {
+function drawBoard(ctx, world, legible, opts) {
   if (!world.order) return;
   const { x, y } = BOARD;
   ctx.save();
   ctx.fillStyle = "#e6e2d6"; ctx.fillRect(x - 24, y - 11, 48, 23);
   ctx.strokeStyle = "#2a2a28"; ctx.lineWidth = 1; ctx.strokeRect(x - 23.5, y - 10.5, 47, 22);
   ctx.fillStyle = "#2a2a28"; ctx.font = `7px Galmuri7, ${FONT_FALLBACK}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(t("결재 순서"), x, y - 4);
+  E.plateText(ctx, opts, t("결재 순서"), x, y - 4, { x0: x - 23, y0: y - 10, x1: x + 23, y1: y + 1 }, "#e6e2d6");
   if (world.blind) {
-    ctx.fillText(t("관제실 문의"), x, y + 6);
+    E.plateText(ctx, opts, t("관제실 문의"), x, y + 6, { x0: x - 23, y0: y + 1, x1: x + 23, y1: y + 11 }, "#e6e2d6");
   } else {
     world.order.forEach((i, k) => {
       if (legible) badge(ctx, x - 15 + k * 15, y + 6, i, stamped(world, i));

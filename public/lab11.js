@@ -271,7 +271,7 @@ export function drawOverlay(ctx, opts) {
     ctx.beginPath(); ctx.arc(SENSOR.x, SENSOR.y, 9, -Math.PI / 2, -Math.PI / 2 + charge * Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 // ---------- control console (see console.js) ----------

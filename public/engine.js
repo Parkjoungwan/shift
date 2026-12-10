@@ -357,7 +357,20 @@ export function drawActor2D(ctx, actor, alpha = 1) {
   ctx.globalAlpha = 1;
 }
 
-export function drawNameTag(ctx, actor) {
+/**
+ * Words on a plate in the room. Under the 3D view (opts.captions is a list) the client sets them
+ * in sharp screen text over the plate (client.js drawCaptions): 7 px type on the 1x play plane
+ * cannot be read on the CCTV and smears up close. In the flat 2D view they are painted here.
+ * The ink is the context's fill style and font; box { x0, y0, x1, y1 }: the plate in world
+ * pixels, painted bg (null: none) under the words.
+ */
+export function plateText(ctx, opts, text, x, y, box, bg = null) {
+  if (opts?.captions) { opts.captions.push({ text, box, bg, fg: ctx.fillStyle, mono: /mono|Consolas/i.test(ctx.font) }); return; }
+  ctx.fillText(text, x, y);
+}
+
+export function drawNameTag(ctx, actor, opts = null) {
+  if (opts?.captions) { opts.captions.push({ text: actor.nick, at: { x: actor.x, y: actor.y - P.h - 5 }, fg: "#ffffffdd", tag: true }); return; }
   ctx.font = `11px system-ui, ${FONT_FALLBACK}`;
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffffcc";

@@ -465,6 +465,12 @@ const UV_INK = "#d6a8ff";
 /** Where row r of the wall sits (its glyphs' centre line). */
 export const rowY = (r) => GLYPH_WALL.y + r * GLYPH_WALL.rowGap;
 
+/** What a note must never be drawn over (client.js layoutNotes): the terminal's screen and the glyph wall. */
+export const keepClear = [
+  { x0: TERMINAL.x - 11, y0: TERMINAL.y - 47, x1: TERMINAL.x + 11, y1: TERMINAL.y - 25 },
+  { x0: GLYPH_WALL.tagX - 8, y0: rowY(0) - 8, x1: GLYPH_WALL.x + CODE_LENGTH * GLYPH_WALL.gap + 2, y1: rowY(WALL_ROWS - 1) + 8 },
+];
+
 /**
  * What sits on top of the room in both 2D and 3D: the darkness (unless noDarkness),
  * the ultraviolet wall (light worker only, never on CCTV), the terminal's screen (the card
@@ -496,7 +502,7 @@ export function drawOverlay(ctx, opts) {
     drawTag(ctx, world.issue, x, y, 14, UV_INK);
   }
 
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor); // the worker knows who they are; the label is for the cameras
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts); // the worker knows who they are; the label is for the cameras
 }
 
 // ---------- control console (see console.js) ----------

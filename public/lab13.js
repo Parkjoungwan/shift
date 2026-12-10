@@ -44,6 +44,12 @@ export const PLAQUE = { x: 6 * T + 8, y: 13 * T + 5, w: 84, h: 40 }; // above th
 export const UV = { x: 13 * T + 8, y: 17 * T + 4 }; // low on the alcove's back wall
 export const DARK = { x0: 11 * T, y0: 12 * T, x1: 17 * T, y1: 20 * T };
 export const TERMINAL = { x: 19 * T + 8, y: 20 * T };
+/** What a note must never be drawn over (client.js layoutNotes): the plaque, the UV wall, the instruction card. */
+export const keepClear = [
+  { x0: PLAQUE.x - PLAQUE.w / 2, y0: PLAQUE.y - PLAQUE.h / 2, x1: PLAQUE.x + PLAQUE.w / 2, y1: PLAQUE.y + PLAQUE.h / 2 },
+  { x0: UV.x - 26, y0: UV.y - 16, x1: UV.x + 28, y1: UV.y + 15 },
+  { x0: TERMINAL.x - 42, y0: TERMINAL.y - 50, x1: TERMINAL.x + 42, y1: TERMINAL.y - 28 },
+];
 export const LEVER = { x: 36 * T + 8, y: 8 * T };
 export const sign = { text: "LAB 03", x: 30.5, y: E.ROWS - 4.5 };
 
@@ -421,10 +427,11 @@ export function drawOverlay(ctx, opts) {
   ctx.fillStyle = "#e9e4d6"; ctx.fillRect(TERMINAL.x - cw / 2, TERMINAL.y - 50, cw, 22);
   ctx.strokeStyle = "#1e1e1c"; ctx.strokeRect(TERMINAL.x - cw / 2 + 0.5, TERMINAL.y - 49.5, cw - 1, 21);
   ctx.fillStyle = "#1e1e1c"; ctx.font = `7px Galmuri7, ${FONT_FALLBACK}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(t("기호 {n}개: 어둠 속 자외선", { n: padLength(world) }), TERMINAL.x, TERMINAL.y - 44);
-  ctx.fillText(t("순서: 높은 명판"), TERMINAL.x, TERMINAL.y - 34);
+  const card = (y0, y1) => ({ x0: TERMINAL.x - cw / 2 + 1, y0, x1: TERMINAL.x + cw / 2 - 1, y1 });
+  E.plateText(ctx, opts, t("기호 {n}개: 어둠 속 자외선", { n: padLength(world) }), TERMINAL.x, TERMINAL.y - 44, card(TERMINAL.y - 49, TERMINAL.y - 39), "#e9e4d6");
+  E.plateText(ctx, opts, t("순서: 높은 명판"), TERMINAL.x, TERMINAL.y - 34, card(TERMINAL.y - 39, TERMINAL.y - 29), "#e9e4d6");
   ctx.restore();
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 // ---------- control console (see console.js) ----------

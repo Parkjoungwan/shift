@@ -229,7 +229,7 @@ export function drawOverlay(ctx, opts) {
     const on = i < (world.presses ?? 0), held = trapStopped(traps[i], world);
     for (let x = c0 * T; x < (c1 + 1) * T; x += 4) { ctx.fillStyle = (x / 4) % 2 ? "#1e1e1c" : held ? "#5bd67a" : on ? "#e8b830" : "#6a6a6a"; ctx.fillRect(x, 20 * T - 2, 4, 2); }
     ctx.fillStyle = "#e9e4d6"; ctx.fillRect(c0 * T + 4, 17 * T - 6, (c1 - c0 + 1) * T - 8, 11);
-    ctx.fillStyle = "#1e1e1c"; ctx.fillText(!on ? t("전원 차단") : held ? t("매트 하중 · 정지") : t("안전 매트"),(c0 + c1 + 1) * T / 2, 17 * T - 0.5);
+    ctx.fillStyle = "#1e1e1c"; E.plateText(ctx, opts, !on ? t("전원 차단") : held ? t("매트 하중 · 정지") : t("안전 매트"), (c0 + c1 + 1) * T / 2, 17 * T - 0.5, { x0: c0 * T + 4, y0: 17 * T - 6, x1: (c1 + 1) * T - 4, y1: 17 * T + 5 }, "#e9e4d6");
   });
   // the crane rail over the plate, its drop spots marked but not numbered (the wiring is not on
   // the wall), with its box still hanging at the park end
@@ -246,7 +246,7 @@ export function drawOverlay(ctx, opts) {
       drawBox(ctx, c * T, 20 * T - 9);
       ctx.restore();
       ctx.fillStyle = "#e9e4d6"; ctx.fillRect(c * T - 4, 18 * T - 6, T + 8, 11);
-      ctx.fillStyle = "#c8402e"; ctx.fillText(t("폐기"), c * T + 8, 18 * T - 0.5);
+      ctx.fillStyle = "#c8402e"; E.plateText(ctx, opts, t("폐기"), c * T + 8, 18 * T - 0.5, { x0: c * T - 4, y0: 18 * T - 6, x1: c * T + T + 4, y1: 18 * T + 5 }, "#e9e4d6");
     }
   });
   if (world.crane >= 0) {
@@ -261,7 +261,7 @@ export function drawOverlay(ctx, opts) {
     ctx.fillStyle = "#14161a"; ctx.fillText(String(k + 1), b.x, b.y - 17.5);
   });
   ctx.restore();
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 // ---------- control console (see console.js) ----------

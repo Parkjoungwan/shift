@@ -314,7 +314,7 @@ export function drawOverlay(ctx, opts) {
     first += glyphs.length;
   });
   if (!opts.noDarkness) drawDarkness(ctx, opts);
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 /** One torn piece of the old note: yellowed paper; up close, a child's drawing, its glyphs and their stamp marks. */

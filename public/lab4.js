@@ -187,7 +187,7 @@ export function drawBase(ctx, { world, actor, echo, now }) {
  */
 export function drawOverlay(ctx, opts) {
   const { world, actor, cctv, now } = opts;
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
   if (cctv) return;
   const l = core.liftIn(world, now);
   let text = t("대기"), color = "#7d8696";
@@ -202,7 +202,7 @@ export function drawOverlay(ctx, opts) {
   ctx.fillStyle = "#05070acc";
   ctx.fillRect(DISPLAY.x - w / 2, DISPLAY.y - 9, w, 12);
   ctx.fillStyle = color;
-  ctx.fillText(text, DISPLAY.x, DISPLAY.y);
+  E.plateText(ctx, opts, text, DISPLAY.x, DISPLAY.y, { x0: DISPLAY.x - w / 2, y0: DISPLAY.y - 9, x1: DISPLAY.x + w / 2, y1: DISPLAY.y + 3 }, "#05070a");
   ctx.restore();
 }
 

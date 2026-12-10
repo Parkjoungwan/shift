@@ -251,10 +251,10 @@ export function drawOverlay(ctx, opts) {
   ctx.fillStyle = world.jam ? "#c8402e" : loaded ? "#5bd67a" : "#a8a59c"; ctx.fillRect(PLATE_PX.x0 + 1, PLATE_PX.y - 3, PLATE_PX.x1 - PLATE_PX.x0 - 2, 3);
   ctx.fillStyle = "#1e1e1c"; ctx.font = `7px Galmuri7, ${FONT_FALLBACK}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillStyle = "#e9e4d6"; ctx.fillRect(PLATE_PX.x0 + 2, 13 * T - 2, PLATE_PX.x1 - PLATE_PX.x0 - 4, 11);
-  ctx.fillStyle = "#1e1e1c"; ctx.fillText(t("하중 {load}/{need}", { load: world.load ?? 0, need: world.needed ?? 1 }), (PLATE_PX.x0 + PLATE_PX.x1) / 2, 13 * T + 3.5);
+  ctx.fillStyle = "#1e1e1c"; E.plateText(ctx, opts, t("하중 {load}/{need}", { load: world.load ?? 0, need: world.needed ?? 1 }), (PLATE_PX.x0 + PLATE_PX.x1) / 2, 13 * T + 3.5, { x0: PLATE_PX.x0 + 2, y0: 13 * T - 2, x1: PLATE_PX.x1 - 2, y1: 13 * T + 9 }, "#e9e4d6");
   if (world.jam) { // sealed: a red tag under the reading, until the shift ends
     ctx.fillStyle = "#c8402e"; ctx.fillRect(PLATE_PX.x0 + 2, 14 * T - 1, PLATE_PX.x1 - PLATE_PX.x0 - 4, 11);
-    ctx.fillStyle = "#e9e4d6"; ctx.fillText(t("봉인"), (PLATE_PX.x0 + PLATE_PX.x1) / 2, 14 * T + 4.5);
+    ctx.fillStyle = "#e9e4d6"; E.plateText(ctx, opts, t("봉인"), (PLATE_PX.x0 + PLATE_PX.x1) / 2, 14 * T + 4.5, { x0: PLATE_PX.x0 + 2, y0: 14 * T - 1, x1: PLATE_PX.x1 - 2, y1: 14 * T + 10 }, "#c8402e");
   }
   // the crane rail and its hook, with the box still hanging if it has not dropped it
   ctx.fillStyle = "#43423c"; ctx.fillRect(core.CRANE_SLOTS[0] * T - 4, 12 * T, (core.CRANE_SLOTS.at(-1) - core.CRANE_SLOTS[0]) * T + T + 8, 3);
@@ -280,7 +280,7 @@ export function drawOverlay(ctx, opts) {
     ctx.fillStyle = "#14161a"; ctx.fillText(String(k + 1), b.x, b.y - 17.5);
   });
   ctx.restore();
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 // ---------- control console (see console.js) ----------

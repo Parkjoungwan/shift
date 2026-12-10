@@ -309,13 +309,13 @@ export function drawOverlay(ctx, opts) {
   ctx.fillStyle = "#1e1e1c"; ctx.fillRect(lx - 16, ly - 9, 32, 16);
   ctx.fillStyle = PHASE_COLOR[world.phase] ?? "#888"; ctx.fillRect(lx - 14, ly - 7, 28, 12);
   ctx.fillStyle = "#f4ecd8"; ctx.font = `8px Galmuri7, ${FONT_FALLBACK}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(t("{phase} 위상", { phase: PHASE_NAME[world.phase] ?? "?" }), lx, ly);
+  E.plateText(ctx, opts, t("{phase} 위상", { phase: PHASE_NAME[world.phase] ?? "?" }), lx, ly, { x0: lx - 14, y0: ly - 7, x1: lx + 14, y1: ly + 5 }, PHASE_COLOR[world.phase] ?? "#888");
   // the notice over the entrance, where the overseer posts its directive: how to tell
   const notice = t("지시 서명은 근무 기록과 대조할 것");
   ctx.font = `7px Galmuri7, ${FONT_FALLBACK}`;
   const nw = Math.ceil(ctx.measureText(notice).width) + 6, nx = Math.max(nw / 2 + 2, 3 * T + 8), ny = 15 * T + 8;
   ctx.fillStyle = "#e9e4d6"; ctx.fillRect(Math.round(nx - nw / 2), ny - 5, nw, 10);
-  ctx.fillStyle = "#1e1e1c"; ctx.fillText(notice, nx, ny);
+  ctx.fillStyle = "#1e1e1c"; E.plateText(ctx, opts, notice, nx, ny, { x0: Math.round(nx - nw / 2), y0: ny - 5, x1: Math.round(nx - nw / 2) + nw, y1: ny + 5 }, "#e9e4d6");
   // sockets: a ring in their colour, filled while the anchor is in
   for (const [c, s] of Object.entries(SOCKETS)) {
     ctx.strokeStyle = PHASE_COLOR[c]; ctx.lineWidth = 2;
@@ -325,9 +325,9 @@ export function drawOverlay(ctx, opts) {
   // the signature sheet on door D's terminal
   ctx.fillStyle = "#e9e4d6"; ctx.fillRect(TERMINAL.x - 10, TERMINAL.y - 36, 20, 10);
   ctx.fillStyle = "#1e1e1c"; ctx.font = `7px Galmuri7, ${FONT_FALLBACK}`;
-  ctx.fillText(`${world.signs ?? 0}/${world.needed ?? 1}`, TERMINAL.x, TERMINAL.y - 31);
+  E.plateText(ctx, opts, `${world.signs ?? 0}/${world.needed ?? 1}`, TERMINAL.x, TERMINAL.y - 31, { x0: TERMINAL.x - 10, y0: TERMINAL.y - 36, x1: TERMINAL.x + 10, y1: TERMINAL.y - 26 }, "#e9e4d6");
   ctx.restore();
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 // ---------- control console (see console.js) ----------

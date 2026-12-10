@@ -323,7 +323,7 @@ export function nightRoom(room) {
         const text = t("정비 {n}차", { n: world.gen ?? 0 });
         const tw = ctx.measureText(text).width + 6;
         ctx.fillStyle = "#0b0d12cc"; ctx.fillRect(w.x - tw / 2, w.y - 34, tw, 9);
-        ctx.fillStyle = "#e8b830"; ctx.fillText(text, w.x, w.y - 27);
+        ctx.fillStyle = "#e8b830"; E.plateText(ctx, opts, text, w.x, w.y - 27, { x0: w.x - tw / 2, y0: w.y - 34, x1: w.x + tw / 2, y1: w.y - 25 }, "#0b0d12");
       }
     } else {
       // the maintenance board: everyone reads it, CCTV included; it flashes at :00
@@ -334,10 +334,10 @@ export function nightRoom(room) {
       const flash = now % core.MINUTE < 2000;
       ctx.fillStyle = flash ? "#0d3a1ccc" : "#05070add"; ctx.fillRect(BOARD.x - w / 2, BOARD.y - 11, w, 15);
       ctx.fillStyle = flash ? "#5bf09a" : "#ffd75a";
-      ctx.fillText(text, BOARD.x, BOARD.y);
+      E.plateText(ctx, opts, text, BOARD.x, BOARD.y, { x0: BOARD.x - w / 2, y0: BOARD.y - 11, x1: BOARD.x + w / 2, y1: BOARD.y + 4 }, flash ? "#0d3a1c" : "#05070a");
     }
     ctx.restore();
-    if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+    if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
   }
 
   // ---------- control console (see console.js) ----------

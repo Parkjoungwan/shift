@@ -257,7 +257,7 @@ export function drawOverlay(ctx, opts) {
     ctx.fillRect(px - 1, pl.y - 21, 5, 2);
   });
   ctx.restore();
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 // ---------- control console (see console.js) ----------

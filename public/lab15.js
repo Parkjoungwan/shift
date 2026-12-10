@@ -169,7 +169,7 @@ export function drawOverlay(ctx, opts) {
   ctx.fillStyle = "#1e1e1c"; ctx.fillRect(lx - 16, ly - 9, 32, 16);
   ctx.fillStyle = PHASE_COLOR[world.phase] ?? "#888"; ctx.fillRect(lx - 14, ly - 7, 28, 12);
   ctx.fillStyle = "#f4ecd8"; ctx.font = `8px Galmuri7, ${FONT_FALLBACK}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(t("{phase} 위상", { phase: PHASE_NAME[world.phase] ?? "?" }), lx, ly);
+  E.plateText(ctx, opts, t("{phase} 위상", { phase: PHASE_NAME[world.phase] ?? "?" }), lx, ly, { x0: lx - 14, y0: ly - 7, x1: lx + 14, y1: ly + 5 }, PHASE_COLOR[world.phase] ?? "#888");
   for (const [c, s] of Object.entries(SOCKETS)) {
     ctx.strokeStyle = PHASE_COLOR[c]; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(s.x, s.y - 4, 4, 0, Math.PI * 2); ctx.stroke();
@@ -182,9 +182,9 @@ export function drawOverlay(ctx, opts) {
   (world.boxes ?? []).forEach((b) => drawBox(ctx, b.col * T, b.row * T));
   ctx.fillStyle = "#e9e4d6"; ctx.fillRect(15 * T, 5 * T + 2, 5 * T, 11);
   ctx.fillStyle = "#1e1e1c"; ctx.font = `7px Galmuri7, ${FONT_FALLBACK}`;
-  ctx.fillText(t("하중 {n}/{need}", { n: world.load ?? 0, need: world.needed ?? 1 }), 17.5 * T, 5 * T + 7.5);
+  E.plateText(ctx, opts, t("하중 {n}/{need}", { n: world.load ?? 0, need: world.needed ?? 1 }), 17.5 * T, 5 * T + 7.5, { x0: 15 * T, y0: 5 * T + 2, x1: 20 * T, y1: 5 * T + 13 }, "#e9e4d6");
   ctx.restore();
-  if (actor?.nick && cctv) E.drawNameTag(ctx, actor);
+  if (actor?.nick && cctv) E.drawNameTag(ctx, actor, opts);
 }
 
 // ---------- control console (see console.js) ----------

@@ -1023,23 +1023,71 @@ function updateCamLabel() {
  * Notes stuck at about the same spot (workers clock out in the same places) form one pile:
  * [{ x, y, notes: newest first }]. Recomputed only when the note list changes.
  */
-let pileCache = { notes: null, piles: [] };
+let pileCache = { notes: null, keep: -1, piles: [] };
 function notePiles() {
-  if (pileCache.notes === S.notes) return pileCache.piles;
+  if (pileCache.notes === S.notes && pileCache.keep === keepClear.ver) return pileCache.piles;
   const piles = [];
   for (const n of [...S.notes].sort((a, b) => a.id - b.id)) {
     const p = piles.find((p) => Math.abs(p.x - n.x) < NOTE_W && Math.abs(p.y - n.y) < NOTE_H + 4);
     if (p) p.notes.unshift(n);
     else piles.push({ x: n.x, y: n.y, notes: [n] });
   }
-  pileCache = { notes: S.notes, piles };
+  layoutNotes(piles);
+  pileCache = { notes: S.notes, keep: keepClear.ver, piles };
   return piles;
+}
+
+/**
+ * What a note must never cover: the lab's device screens (Lab.keepClear) and every plate whose
+ * words have been shown in this room (their caption boxes, gathered as they appear). Kept as a
+ * growing set per room, so a note does not hop about as a plate comes and goes.
+ */
+const keepClear = { room: null, keys: new Set(), list: [], ver: 0 };
+function noteKeepClear(captions = []) {
+  if (keepClear.room !== Lab.id) Object.assign(keepClear, { room: Lab.id, keys: new Set(), list: [...(Lab.keepClear ?? [])], ver: keepClear.ver + 1 });
+  for (const c of captions) {
+    if (!c.box) continue;
+    const b = { x0: Math.floor(c.box.x0 / 4) * 4, y0: Math.floor(c.box.y0 / 4) * 4, x1: Math.ceil(c.box.x1 / 4) * 4, y1: Math.ceil(c.box.y1 / 4) * 4 };
+    const key = `${b.x0},${b.y0},${b.x1},${b.y1}`;
+    if (keepClear.keys.has(key)) continue;
+    keepClear.keys.add(key); keepClear.list.push(b); keepClear.ver++;
+  }
+}
+
+/**
+ * Where each pile's sheet is drawn (pile.box). A note hangs above where it was left, unless that
+ * would cover a screen, a plate or another pile: then it is moved aside to the nearest clear spot,
+ * up first, and a thread runs back to where it was left. Only the drawing moves; the note does not.
+ */
+function layoutNotes(piles) {
+  noteKeepClear();
+  const placed = [];
+  // a pile's footprint: the sheet, the older sheets peeking up and right, the count tag above
+  const foot = (b) => ({ x0: b.x, y0: b.y - 8, x1: b.x + b.w + 5, y1: b.y + b.h });
+  const hits = (f) => [...keepClear.list, ...placed].some((k) => f.x0 < k.x1 + 1 && f.x1 > k.x0 - 1 && f.y0 < k.y1 + 1 && f.y1 > k.y0 - 1);
+  const inside = (b) => b.x >= 2 && b.x + b.w + 5 <= Lab.W - 2 && b.y - 8 >= 2 && b.y + b.h <= Lab.H - 2;
+  for (const pile of piles) {
+    const home = noteBox(pile);
+    let box = home;
+    if (hits(foot(home))) {
+      const tries = [];
+      for (let dy = -40; dy <= 16; dy += 4) for (let dx = -64; dx <= 64; dx += 4) {
+        const b = { ...home, x: home.x + dx, y: home.y + dy };
+        // up is cheaper than down or sideways: the thread reads as the note hanging higher
+        if (inside(b) && !hits(foot(b))) tries.push({ b, cost: Math.abs(dx) + (dy < 0 ? -dy * 0.7 : dy * 2) });
+      }
+      box = tries.sort((a, b) => a.cost - b.cost)[0]?.b ?? home;
+    }
+    pile.box = box;
+    placed.push(foot(box));
+  }
 }
 
 function drawNotes(ctx) {
   for (const pile of notePiles()) {
-    const n = pile.notes[0], b = noteBox(pile), hot = S.peekId === n.id, count = pile.notes.length;
-    ctx.strokeStyle = "#0009"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pile.x + 0.5, b.y + b.h); ctx.lineTo(pile.x + 0.5, pile.y - 26); ctx.stroke();
+    const n = pile.notes[0], b = pile.box ?? noteBox(pile), hot = S.peekId === n.id, count = pile.notes.length;
+    // the thread down to where it was left (slanted when the note was moved aside)
+    ctx.strokeStyle = "#0009"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x + b.w / 2 + 0.5, b.y + b.h); ctx.lineTo(pile.x + 0.5, pile.y - 26); ctx.stroke();
     // older sheets peek out underneath, up and to the right
     for (let i = Math.min(count, 3) - 1; i >= 1; i--) {
       ctx.fillStyle = "#e3d9bd"; ctx.fillRect(b.x + i * 2, b.y - i * 2, b.w, b.h);
@@ -1150,6 +1198,40 @@ function drawDirective(ctx, label, cx, by, maxW, unsigned = false) {
 }
 const pinNear = (actor, p) => !!actor && Math.abs(actor.x - p.x) < 64 && Math.abs(actor.y - p.y) < 48;
 
+/**
+ * The plates' words (engine.js plateText) and the name tag, in sharp screen text: each plate is
+ * painted again over its own box on screen, grown to fit the words at a size that reads (10 px up
+ * close, 8 px on the CCTV), so a plate reads the same in every language and every view.
+ */
+function drawCaptions(ctx, list, field) {
+  const shown = []; // the plates' boxes on screen, so the hint can stay off them
+  const at = (x, y) => (r3d ? r3d.project(x, y) : { x: Lab.W / 2 + (x - shot.x) * shot.zoom, y: Lab.H / 2 + (y - shot.y) * shot.zoom });
+  ctx.save();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const c of list) {
+    ctx.font = field ? `10px ${c.mono ? "GalmuriMono9, Consolas" : "Galmuri9"}, ${FONT_FALLBACK}` : `8px Galmuri7, ${FONT_FALLBACK}`;
+    if (c.tag) { // the name tag: plain words over the head, with a hard shadow
+      const p = at(c.at.x, c.at.y);
+      if (!p) continue;
+      const x = Math.round(p.x), y = Math.round(p.y) - 4;
+      ctx.fillStyle = "#000c"; ctx.fillText(c.text, x + 1, y + 1);
+      ctx.fillStyle = c.fg; ctx.fillText(c.text, x, y);
+      continue;
+    }
+    const a = at(c.box.x0, c.box.y0), b = at(c.box.x1, c.box.y1);
+    if (!a || !b) continue;
+    const tw = Math.ceil(ctx.measureText(c.text).width) + 6, th = field ? 13 : 11;
+    const w = Math.max(tw, Math.round(b.x - a.x)), h = Math.max(th, Math.round(b.y - a.y));
+    const cx = Math.round((a.x + b.x) / 2), cy = Math.round((a.y + b.y) / 2);
+    if (cx + w / 2 < 0 || cx - w / 2 > Lab.W || cy + h / 2 < 0 || cy - h / 2 > Lab.H) continue;
+    if (c.bg) { ctx.fillStyle = c.bg; ctx.fillRect(Math.round(cx - w / 2), Math.round(cy - h / 2), w, h); }
+    ctx.fillStyle = c.fg; ctx.fillText(c.text, cx, cy + 1);
+    shown.push({ x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 });
+  }
+  ctx.restore();
+  return shown;
+}
+
 /** The field worker's view of nearby directives: fixed-size screen text above each pin. */
 function drawPinTexts(ctx, actor) {
   for (const p of S.pins) {
@@ -1206,7 +1288,8 @@ function draw() {
   const now = shownNow ?? serverNow(); // a tape shows its own moment: traps and lifts as they were
   // lab 9: only the echo recorder's own eyes see the last employee walking through the fake wall
   const echo = Lab.ghostAt ? (worker && actor?.character === "echo" ? Lab.ghostAt(now) : null) : echoAt(S.world.echo, now);
-  const opts = { lab: Lab, world: shownWorld, actor, echo, now, cctv, code, codePart, time, dt, view: { ...shot } };
+  // under the 3D view the plates' words come back in opts.captions, to be set in sharp screen text
+  const opts = { lab: Lab, world: shownWorld, actor, echo, now, cctv, code, codePart, time, dt, view: { ...shot }, captions: r3d ? [] : null };
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, Lab.W, Lab.H);
 
@@ -1214,6 +1297,7 @@ function draw() {
     og.setTransform(OVERLAY_SCALE, 0, 0, OVERLAY_SCALE, 0, 0);
     og.clearRect(0, 0, Lab.W, Lab.H);
     Lab.drawOverlay(og, opts);
+    noteKeepClear(opts.captions);
     Lab.drawTraps(og, Lab, now, worker ? actor : null, shownWorld); // hidden traps: only in the worker's light
     drawCheer(og, actor);
     drawNotes(og);
@@ -1247,6 +1331,7 @@ function draw() {
   }
 
   g.setTransform(1, 0, 0, 1, 0, 0);
+  const plates = opts.captions && !inConsole ? drawCaptions(g, opts.captions, worker) : [];
   if (worker) {
     const p = S.p, c = S.shift.character;
     drawPinTexts(g, actor);
@@ -1255,9 +1340,14 @@ function draw() {
       // fixed on-screen size whatever the camera: place it in world space, draw it in screen space
       const at = r3d ? r3d.project(p.x, p.y - Lab.P.h) : { x: Lab.W / 2 + (p.x - shot.x) * shot.zoom, y: Lab.H / 2 + (p.y - Lab.P.h - shot.y) * shot.zoom };
       if (at) {
-        const sx = at.x, sy = at.y - 10;
         g.font = `10px GalmuriMono9, Consolas, ${FONT_FALLBACK}`; g.textAlign = "center";
-        const w = Math.ceil(g.measureText(hint).width) + 10, x = Math.round(sx);
+        const w = Math.ceil(g.measureText(hint).width) + 10, x = Math.round(at.x);
+        // over the head, unless that covers a plate's words: then under the feet
+        let sy = at.y - 10;
+        if (plates.some((b) => x - w / 2 < b.x1 && x + w / 2 > b.x0 && sy - 11 < b.y1 && sy + 3 > b.y0)) {
+          const feet = r3d ? r3d.project(p.x, p.y) : { y: Lab.H / 2 + (p.y - shot.y) * shot.zoom };
+          if (feet) sy = feet.y + 16;
+        }
         g.fillStyle = "#000"; g.fillRect(x - w / 2 + 2, sy - 9, w, 14); // hard shadow
         g.fillStyle = "#16181c"; g.fillRect(x - w / 2, sy - 11, w, 14);
         g.fillStyle = "#d9d1bf"; g.fillText(hint, x, Math.round(sy));
@@ -1827,7 +1917,7 @@ function pileAt(e) {
   if (!w) return null;
   const { x, y } = w;
   // last drawn is on top; the sheets underneath stick out up to 4 px up and right
-  return [...notePiles()].reverse().find((p) => { const b = noteBox(p); return x >= b.x - 3 && x <= b.x + b.w + 7 && y >= b.y - 7 && y <= b.y + b.h + 3; }) ?? null;
+  return [...notePiles()].reverse().find((p) => { const b = p.box ?? noteBox(p); return x >= b.x - 3 && x <= b.x + b.w + 7 && y >= b.y - 7 && y <= b.y + b.h + 3; }) ?? null;
 }
 const noteTitle = (n) => t("{nick} · {equip} 의 쪽지", { nick: showNick(n.nick), equip: CHAR[n.character]?.name ?? "" }) + (STAMPS[n.stamp] ? " · " + t("관제 도장 「{stamp}」", { stamp: tr(STAMPS[n.stamp].label) }) : "");
 view.addEventListener("click", (e) => {

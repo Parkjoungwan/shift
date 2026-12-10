@@ -357,6 +357,9 @@ export function create(canvas) {
       overlayTex = new THREE.CanvasTexture(canvas2d);
       overlayTex.colorSpace = THREE.SRGBColorSpace;
       overlayTex.minFilter = THREE.LinearFilter;
+      // up close a 1x overlay is magnified about 2.4x: nearest keeps its pixel type and digits
+      // crisp blocks, like the room around them, instead of a smear
+      overlayTex.magFilter = PIXEL ? THREE.NearestFilter : THREE.LinearFilter;
       overlayTex.generateMipmaps = false;
       overlayMat.map = overlayTex;
       overlayMat.needsUpdate = true;
