@@ -4,19 +4,21 @@
 // six glyphs laid out in a row, a grid or a ring, with a drawn path (start dot, arrows) through
 // them. The ultraviolet wall in the dark alcove, only for the light, carries a SET: four glyphs
 // scattered with no order. The code is the set, read in the plaque's order. Neither note alone
-// fixes even one position. Both are reshuffled when the room opens and on every reset.
+// fixes even one position. Both are drawn when the room opens and stay until it is cleared: a
+// miss costs the shift's attempts, never the notes (players stalled for weeks when three misses
+// reshuffled both and every note on the wall became a lie).
 // Neither ever leaves the server except to the one worker standing in front of it.
 
 export const GLYPH_COUNT = 6;
 export const SET_SIZE = 4; // 5 would leave the plaque alone with only 6 candidates
-export const MAX_TRIES = 3; // wrong entries before both surfaces change
 export const PER_SHIFT = 2; // wrong entries one shift may make before the terminal locks for it
 export const LOCK_MS = 60_000; // fallback when no shift-end arrives: a lock never outlives a shift by much
 
 /** Reading paths per layout: 0 row, 1 grid 3x2, 2 ring of six. The geometry is in public/lab13.js. */
 export const PATHS = [2, 8, 12];
 /** More staff, more procedure: which plaque layouts this tier draws from. */
-export const layoutsFor = (tier = 1): number[] => (tier >= 3 ? [1, 2] : tier === 2 ? [0, 1, 2] : [0, 1]);
+// Tier 1 is the row only: a grid's eight reading paths were too much to copy onto a note.
+export const layoutsFor = (tier = 1): number[] => (tier >= 3 ? [1, 2] : tier === 2 ? [0, 1] : [0]);
 
 export interface Lab13State {
   rule: number[]; // the plaque: [layout, path, ...the six glyphs in reading order]
@@ -69,7 +71,11 @@ export function newState(tier = 1): Lab13State {
   return state;
 }
 
-/** A state stored by an older build (two halves) gets a fresh rule and set. */
+/**
+ * A state stored by an older build: two halves get a fresh rule and set; a plaque whose layout
+ * this tier no longer uses gets a new plaque, as long as nobody has read it yet (the wall and its
+ * notes stay).
+ */
 function fix(state: Lab13State): Lab13State {
   if (!Array.isArray(state.rule) || state.rule.length !== 2 + GLYPH_COUNT || !Array.isArray(state.set)) {
     state.tier ??= 1;
@@ -77,6 +83,10 @@ function fix(state: Lab13State): Lab13State {
     state.shiftWrong ??= 0;
     state.wrongAt ??= 0;
     issue(state, "open");
+  } else if (!state.door && !state.seenHigh && !layoutsFor(state.tier).includes(state.rule[0])) {
+    const layouts = layoutsFor(state.tier);
+    const layout = layouts[randInt(layouts.length)];
+    state.rule = [layout, randInt(PATHS[layout]), ...shuffled(ALL)];
   }
   return state;
 }
@@ -90,11 +100,15 @@ export function answer(state: Lab13State): number[] {
 export const locked = (state: Lab13State, now = Date.now()): boolean =>
   (state.shiftWrong ?? 0) >= PER_SHIFT && now - (state.wrongAt ?? 0) < LOCK_MS;
 
+/** Attempts the card on shift has left before the terminal locks for the shift. */
+export const shiftLeft = (state: Lab13State, now = Date.now()): number =>
+  Math.max(0, PER_SHIFT - (state.shiftWrong && now - state.wrongAt < LOCK_MS ? state.shiftWrong : 0));
+
 export type EnterResult = "open" | "wrong" | "reset" | "locked" | "already" | "bad";
 
 /**
  * The card types the code. A wrong entry is a thinking mistake: the second one in a shift locks
- * the terminal until the shift ends; the third overall replaces the plaque and the wall.
+ * the terminal until the shift ends. The plaque and the wall never change on a miss.
  */
 export function enter(state: Lab13State, input: unknown, now = Date.now()): EnterResult {
   fix(state);
@@ -110,10 +124,7 @@ export function enter(state: Lab13State, input: unknown, now = Date.now()): Ente
   state.shiftWrong++;
   state.wrongAt = now;
   state.tries++;
-  if (state.tries < MAX_TRIES) return "wrong";
-  state.gen++;
-  issue(state, "reset"); // every note about the old plaque and wall is now a lie
-  return "reset";
+  return "wrong";
 }
 
 /** A shift ended: the next card worker gets the terminal back. True when the state changed. */
@@ -154,6 +165,7 @@ export function publicWorld(world: unknown, state: Lab13State, now = Date.now())
   const out: Record<string, unknown> = {
     ...base, lab: 13, gen: state.gen, genAt: state.genAt, genWhy: state.genWhy, tries: state.tries,
     seenHigh: state.seenHigh, seenUV: state.seenUV, door: state.door, size: SET_SIZE, locked: !state.door && locked(state, now),
+    shiftLeft: shiftLeft(state, now),
   };
   for (const k of ["code", "rule", "set", "high", "uv", "lengths"]) delete out[k];
   out.lever = state.door && base.lever === true;

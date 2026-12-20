@@ -100,7 +100,7 @@ const ALL = [0, 1, 2, 3, 4, 5];
         const read = pic.path.map((s) => pic.slots[s].glyph);
         if (read.join() !== order.join()) bad.push(`${li}/${pi}: the picture does not read as the rule`);
         for (const set of subsets(ALL, L.SET_SIZE)) {
-          const st = { ...L.newState(1), rule: r, set };
+          const st = { ...L.newState(1), rule: r, set, seenHigh: true }; // read: the plaque is what it is
           const typed = [...set].sort((a, b) => read.indexOf(a) - read.indexOf(b));
           if (L.enter(st, typed, 0) !== "open") bad.push(`${li}/${pi}: ${order} x ${set} does not open`);
         }
@@ -152,6 +152,7 @@ const ALL = [0, 1, 2, 3, 4, 5];
     for (let i = 0; i < 300; i++) seen.add(L.newState(tier).rule[0]);
     check(`tier ${tier}: plaque layouts ${[...seen].sort()}`, [...seen].sort().join() === L.layoutsFor(tier).join());
   }
+  check("tier 1 is the row only (a grid's paths were too much to copy)", L.layoutsFor(1).join() === "0");
   const st = L.newState(1, () => 0); // layout 0 (row)
   const gen = st.gen;
   check("more staff: a row plaque is re-issued as a grid or ring", L.retier(st, 3) && st.gen === gen + 1 && st.genWhy === "tier" && st.rule[0] !== 0);
@@ -175,19 +176,29 @@ const ALL = [0, 1, 2, 3, 4, 5];
   const st2 = L.newState(1, seeded(9));
   L.enter(st2, [...L.answer(st2)].reverse(), now); L.enter(st2, [...L.answer(st2)].reverse(), now);
   check("no shift end heard: the lock lapses after a shift's length anyway", L.enter(st2, L.answer(st2), now + L.LOCK_MS) === "open");
-  // three misses over two shifts: both surfaces change
+  // many misses over many shifts: the plaque and the wall stay, so every note stays true
   const st3 = L.newState(1, seeded(11));
   const old = { rule: [...st3.rule], set: [...st3.set], answer: L.answer(st3) };
   L.read(st3, "tall"); L.read(st3, "light");
   const bad = [...old.answer].reverse();
-  const results = [L.enter(st3, bad, now), L.enter(st3, bad, now)];
-  L.shiftEnded(st3);
-  results.push(L.enter(st3, bad, now + 5000, seeded(99)));
-  check("third miss replaces the plaque and the wall", results.join() === "wrong,wrong,reset" && st3.gen === 2 && st3.genWhy === "reset" && st3.tries === 0 && !st3.seenHigh && !st3.seenUV);
-  check("after the reset the old notes are lies", (st3.rule.join() !== old.rule.join() || st3.set.join() !== old.set.join()));
-  const pub = L.publicWorld(L.fresh(), st3);
-  check("the change is on the public record: gen, genAt, genWhy", pub.gen === 2 && pub.genWhy === "reset" && typeof pub.genAt === "number" && pub.genAt > 0);
-  check("wrong length is refused without cost", L.enter(st3, [0, 1, 2], now) === "bad" && st3.tries === 0);
+  const results = [];
+  for (let k = 0; k < 4; k++) { results.push(L.enter(st3, bad, now + k * 10), L.enter(st3, bad, now + k * 10 + 1)); L.shiftEnded(st3); }
+  check("misses never replace the plaque or the wall", results.every((r) => r === "wrong") && st3.gen === 1 && st3.rule.join() === old.rule.join() && st3.set.join() === old.set.join() && st3.seenHigh && st3.seenUV);
+  check("the old notes still open it", L.enter(st3, old.answer, now + 100) === "open");
+  const st4 = L.newState(1, seeded(12));
+  check("the pad shows this shift's attempts", L.publicWorld({}, st4, now).shiftLeft === 2 && (L.enter(st4, [...L.answer(st4)].reverse(), now), L.publicWorld({}, st4, now).shiftLeft === 1));
+  check("wrong length is refused without cost", L.enter(st4, [0, 1, 2], now) === "bad" && st4.tries === 1);
+  // a building saved with a grid plaque at tier 1 gets a row, unless the plaque was already read
+  const gridUnread = { ...L.newState(2, () => 0.5), tier: 1 };
+  const setBefore = gridUnread.set.join();
+  L.read(gridUnread, "light");
+  check("an unread grid plaque at tier 1 becomes a row; the wall stays", gridUnread.rule[0] === 0 && gridUnread.set.join() === setBefore && gridUnread.seenUV && gridUnread.gen === 1);
+  const gridRead = L.newState(2, () => 0.5); // a grid, read while the building was at tier 2
+  L.read(gridRead, "tall");
+  gridRead.tier = 1;
+  const ruleRead = gridRead.rule.join();
+  L.read(gridRead, "light");
+  check("a grid plaque someone has read stays (their note stays true)", gridRead.rule.join() === ruleRead && gridRead.rule[0] === 1);
 }
 
 // ---------- nothing secret in the public world ----------
@@ -214,7 +225,7 @@ const ALL = [0, 1, 2, 3, 4, 5];
   try { S = await import("../src/lab13.ts"); } catch { /* needs --experimental-strip-types before Node 22.18 */ }
   if (!S) console.log("SKIP  src/lab13.ts parity (run with node --experimental-strip-types to include it)");
   else {
-    let same = S.SET_SIZE === L.SET_SIZE && S.MAX_TRIES === L.MAX_TRIES && S.PER_SHIFT === L.PER_SHIFT && S.LOCK_MS === L.LOCK_MS;
+    let same = S.SET_SIZE === L.SET_SIZE && S.PER_SHIFT === L.PER_SHIFT && S.LOCK_MS === L.LOCK_MS;
     for (let tier = 1; tier <= 3; tier++) same &&= S.layoutsFor(tier).join() === L.layoutsFor(tier).join();
     for (let i = 0; i < 200 && same; i++) {
       const st = S.newState(1 + (i % 3));
@@ -226,8 +237,11 @@ const ALL = [0, 1, 2, 3, 4, 5];
     const r = [S.enter(st, bad, 0), S.enter(st, bad, 1), S.enter(st, S.answer(st), 2)];
     S.shiftEnded(st);
     r.push(S.enter(st, bad, 3));
-    same &&= r.join() === "wrong,wrong,locked,reset" && st.gen === 2 && st.genWhy === "reset";
-    check("src/lab13.ts judges, locks and re-issues exactly like public/lab13.js", same, r.join());
+    same &&= r.join() === "wrong,wrong,locked,wrong" && st.gen === 1 && S.publicWorld({}, st, 3).shiftLeft === 1;
+    const grid = { ...S.newState(2), tier: 1, rule: [1, 0, 0, 1, 2, 3, 4, 5] };
+    S.read(grid, "light");
+    same &&= grid.rule[0] === 0;
+    check("src/lab13.ts judges, locks and keeps the notes true exactly like public/lab13.js", same, r.join());
   }
 }
 

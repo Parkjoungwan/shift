@@ -7,10 +7,10 @@
 // step). No words, so it reads the same in every language; the path, not left or right, says
 // where to begin. The ultraviolet wall in the dark alcove, only for the light, carries a SET:
 // four different glyphs scattered with no order. The card types the set in the plaque's order.
-// One note alone does not fix even one position. Both change when the room opens and on every
-// third miss. A wrong entry is a thinking mistake: the second in one shift locks the terminal
-// until the shift ends. Behind door D, the walking aid climbs to the lever.
-// More staff, more procedure: the plaque's layout gets less familiar (row/grid, +ring, grid/ring).
+// One note alone does not fix even one position. Both are drawn when the room opens and stay until
+// it is cleared: a miss costs the shift's attempts, never the notes. A wrong entry is a thinking
+// mistake: the second in one shift locks the terminal until the shift ends. Behind door D, the walking aid climbs to the lever.
+// More staff, more procedure: the plaque's layout gets less familiar (row, row/grid, grid/ring).
 // Pure logic plus canvas drawing; no DOM access, so it can run under Node for tests.
 
 import * as E from "./engine.js";
@@ -25,7 +25,6 @@ const { SOLID, DOOR } = TILE;
 export const id = 13;
 export const name = t("갈라진 기호");
 export const characters = ["tall", "light", "key"];
-export const MAX_TRIES = 3;
 
 // ---------- map ----------
 
@@ -55,7 +54,7 @@ export const sign = { text: "LAB 03", x: 30.5, y: E.ROWS - 4.5 };
 
 export const traps = [
   { kind: "laser", x0: 33 * T + 4, y0: 5 * T, x1: 33 * T + 7, y1: 12 * T, on: 1300, off: 1700, phase: 200 },
-  { kind: "plate", x0: 20 * T, x1: 21 * T, y: 20 * T, hidden: true },
+  // (a hidden shock plate one step past the terminal caught a card in every few shifts: removed)
 ];
 
 // ---------- rules (the offline stand-in for src/lab13.ts; same logic) ----------
@@ -85,7 +84,7 @@ export const LAYOUTS = [
   },
 ];
 /** More staff, more procedure: which layouts this tier draws from (src/lab13.ts layoutsFor). */
-export const layoutsFor = (tier = 1) => (tier >= 3 ? [1, 2] : tier === 2 ? [0, 1, 2] : [0, 1]);
+export const layoutsFor = (tier = 1) => (tier >= 3 ? [1, 2] : tier === 2 ? [0, 1] : [0]);
 
 const pick = (n, rand) => Math.min(n - 1, Math.floor(rand() * n));
 function shuffled(xs, rand) {
@@ -113,11 +112,15 @@ export function newState(tier = 1, rand = Math.random) {
   issue(state, "open", rand);
   return state;
 }
-/** A saved offline state from an older build (two halves) gets a fresh rule and set. */
-function fix(state) {
+/** A saved offline state from an older build: as src/lab13.ts fix (a new plaque only if nobody read it). */
+function fix(state, rand = Math.random) {
   if (!Array.isArray(state.rule) || state.rule.length !== 2 + GLYPH_COUNT || !Array.isArray(state.set)) {
     state.tier ??= 1; state.gen = (state.gen ?? 0) + 1; state.shiftWrong ??= 0; state.wrongAt ??= 0;
     issue(state, "open");
+  } else if (!state.door && !state.seenHigh && !layoutsFor(state.tier).includes(state.rule[0])) {
+    const layouts = layoutsFor(state.tier);
+    const layout = layouts[pick(layouts.length, rand)];
+    state.rule = [layout, pick(LAYOUTS[layout].paths.length, rand), ...shuffled(ALL, rand)];
   }
   return state;
 }
@@ -129,8 +132,10 @@ export function solve(rule, set) {
 }
 export const answer = (state) => solve(state.rule, state.set);
 export const locked = (state, now = Date.now()) => (state.shiftWrong ?? 0) >= PER_SHIFT && now - (state.wrongAt ?? 0) < LOCK_MS;
+/** Attempts the card on shift has left before the terminal locks for the shift. */
+export const shiftLeft = (state, now = Date.now()) => Math.max(0, PER_SHIFT - (state.shiftWrong && now - state.wrongAt < LOCK_MS ? state.shiftWrong : 0));
 
-/** The card types the code. The second miss in a shift locks the terminal; the third overall replaces both. */
+/** The card types the code. The second miss in a shift locks the terminal; a miss never changes the plaque or the wall. */
 export function enter(state, input, now = Date.now(), rand = Math.random) {
   fix(state);
   if (state.door) return "already";
@@ -142,10 +147,7 @@ export function enter(state, input, now = Date.now(), rand = Math.random) {
   state.shiftWrong++;
   state.wrongAt = now;
   state.tries++;
-  if (state.tries < MAX_TRIES) return "wrong";
-  state.gen++;
-  issue(state, "reset", rand); // every note about the old plaque and wall is now a lie
-  return "reset";
+  return "wrong";
 }
 /** A shift ended: the next card worker gets the terminal back. */
 export function shiftEnded(state) {
@@ -180,6 +182,7 @@ export function publicWorld(world, state, now = Date.now()) {
   const w = {
     ...ensure(world), lab: 13, gen: state.gen, genAt: state.genAt, genWhy: state.genWhy, tries: state.tries,
     seenHigh: state.seenHigh, seenUV: state.seenUV, door: state.door, size: SET_SIZE, locked: !state.door && locked(state, now),
+    shiftLeft: shiftLeft(state, now),
   };
   for (const k of ["code", "rule", "set", "high", "uv", "lengths"]) delete w[k];
   w.lever = state.door && w.lever === true;
@@ -192,9 +195,9 @@ export function progress(world) {
   return (world.seenHigh ? 1 : 0) + (world.seenUV ? 1 : 0) + (world.door ? 1 : 0) + (world.lever ? 1 : 0);
 }
 
-/** The keypad (client.js): how many glyphs, and how many tries are left before both surfaces change. */
+/** The keypad (client.js): how many glyphs, and how many tries this shift has left. */
 export const padLength = (world) => world.size ?? SET_SIZE;
-export const padTries = (world) => t("{n}회", { n: MAX_TRIES - (world.tries ?? 0) });
+export const padTries = (world) => t("{n}회", { n: world.shiftLeft ?? PER_SHIFT });
 
 /**
  * What the plaque shows for a rule, as offsets from its centre: where each glyph sits, the path
@@ -291,7 +294,7 @@ export function narrate(prev, next) {
       : t("입력 3회 실패. 명판의 순서와 자외선 기호가 모두 바뀌었습니다. 이전 쪽지는 둘 다 거짓입니다.");
   }
   if (next.locked && !prev.locked) return t("이번 근무의 단말기 입력이 잠겼습니다. 틀린 추측은 근무 하나의 비용입니다.");
-  if (next.tries > prev.tries) return t("입력이 틀렸습니다. 남은 시도 {n}회.", { n: MAX_TRIES - next.tries });
+  if (next.tries > prev.tries) return t("입력이 틀렸습니다. 명판과 기호는 그대로이니 쪽지를 다시 맞춰 보십시오.");
   if (next.seenHigh && !prev.seenHigh) return t("명판이 판독되었습니다. 순서만 있습니다.");
   if (next.seenUV && !prev.seenUV) return t("자외선 기호가 판독되었습니다. 순서는 없습니다.");
   return null;
@@ -444,7 +447,7 @@ export function drawOverlay(ctx, opts) {
 export function schematic({ world }) {
   const n = padLength(world);
   const tries = world.tries ?? 0;
-  const terminal = world.door ? [t("해제"), "ok"] : world.locked ? [t("이번 근무 잠김"), "bad"] : tries ? [t("실패 {n}/{max}", { n: tries, max: MAX_TRIES }), "bad"] : [t("입력 대기"), "warn"];
+  const terminal = world.door ? [t("해제"), "ok"] : world.locked ? [t("이번 근무 잠김"), "bad"] : tries ? [t("실패 {n}회", { n: tries }), "bad"] : [t("입력 대기"), "warn"];
   return {
     map: [
       { kind: "zone", tone: "dark", x0: DARK.x0, y0: DARK.y0, x1: DARK.x1, y1: DARK.y1, label: t("조도 미달") },
